@@ -1,35 +1,48 @@
 ---
 title: "Brand Assets"
-description: "QBTC's logo and wordmark in light/dark variants, plus brand colors and typography. Source SVGs are committed to the docs repository."
+description: "The QBTC brand kit: logo, coin mark, LinkedIn and X banners, colours and fonts."
 ---
 
-<Info>
-**Coming soon.** Brand asset download bundle.
-</Info>
+## Download
 
-## What's available
+* [**QBTC brand kit (zip, 3.5 MB)**](https://github.com/btcq-org/docs/raw/main/brand/qbtc-brand-kit-v2.zip): logo, coin mark, banners and the brand sheet.
+* [**Brand sheet (PDF, one page)**](https://github.com/btcq-org/docs/raw/main/brand/qbtc-brand-sheet.pdf): logo use, colours and fonts.
 
-QBTC's logo and wordmark are available in light and dark variants. Source SVGs are committed to the docs repository at [logo/](https://github.com/btcq-org/docs/tree/main/logo).
+## Logo
 
-* `qbtc-logo-light.svg`, gold coin + wordmark for use on light backgrounds.
-* `qbtc-logo-dark.svg`, gold coin + wordmark for use on dark backgrounds.
-* `qbtc-coin.svg`, the gold quantum-coin mark (true vector, scales to any size).
-* `favicon.svg`, the coin mark for browser tabs (vector).
+The QBTC logo is the gold coin with the large B, followed by "QBTC" in bold italic.
 
-Every logo asset is fully vector, so it stays sharp at any resolution and compresses well for the web (the coin mark is ~28&nbsp;KB over the wire).
+* `qbtc-logo-light.svg`: black text, for light backgrounds.
+* `qbtc-logo-dark.svg`: white text, for dark backgrounds.
+* `qbtc-coin.svg`: the coin alone, for square spaces such as a profile photo, an app icon or a token icon.
 
-A consolidated brand kit (with primary/secondary color values, typography rules, and usage examples) will be published here.
+The kit also has PNG copies of the logo (468, 1170 and 2340 px wide) and of the coin (32 to 1024 px). The SVG files are also in the [logo folder](https://github.com/btcq-org/docs/tree/main/logo) of this repository.
 
-## Primary colors
+Do not stretch, recolour or redraw the logo. Keep clear space around it of at least half the width of the coin.
 
-* **Bitcoin orange**: `#F7931A` (light mode accent), `#FFA533` (dark mode accent).
-* **Parchment**: `#F5F1E8` (light mode background).
-* **Navy**: `#0B1220` (dark mode background).
-* **Ink**: `#1A1A1A` (light mode body text).
-* **Bone**: `#E8E6E0` (dark mode body text).
+## Banners
+
+The kit has banners in these sizes:
+
+* LinkedIn profile background, 1584 × 396, in dark and light versions. The text is on the right, so the profile photo does not cover it.
+* LinkedIn company page cover, 1128 × 191.
+* X header, 1500 × 500.
+* Coin logo, 400 × 400, for a profile or company page.
+
+## Colours
+
+| Name | Hex | Use |
+|---|---|---|
+| Bitcoin orange | `#F7931A` | Accents and rules. `#FFA533` in dark mode. |
+| Navy | `#0B1220` | Dark background |
+| Parchment | `#F5F1E8` | Light background |
+| Ink | `#1A1A1A` | Text on light backgrounds |
+| Bone | `#E8E6E0` | Text on navy, panels |
 
 ## Typography
 
-* **Body sans**: Inter (used throughout the documentation).
-* **Display serif**: Instrument Serif (marketing site hero headings only).
-* **Monospace**: JetBrains Mono.
+* **Inter**: body text, and headings in the documentation.
+* **Instrument Serif**: large headlines on qbtc.net and on banners only.
+* **JetBrains Mono**: small labels, code and addresses.
+
+All three fonts are free on Google Fonts.
