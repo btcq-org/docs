@@ -147,7 +147,7 @@ A test network has run since March 2026. It is public and may be reset. Mainnet 
 
 ### When does mainnet ship?
 
-**Planned for early 2027.** Mainnet is a fresh genesis. It follows after the pre-launch security review closes. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
+**Planned for right after the security audit closes.** Mainnet is a fresh genesis. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
 
 ### What's actually in the code today vs. just specified?
 

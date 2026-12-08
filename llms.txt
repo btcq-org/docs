@@ -1,6 +1,6 @@
 # QBTC
 
-> QBTC is a separate chain for Bitcoin holders. Holders of P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs claim QBTC 1:1 with a zero-knowledge proof. Validators sign with NIST FIPS 204 (ML-DSA) from genesis. **A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for early 2027.**
+> QBTC is a separate chain for Bitcoin holders. Holders of P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs claim QBTC 1:1 with a zero-knowledge proof. Validators sign with NIST FIPS 204 (ML-DSA) from genesis. **A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes.**
 
 A large quantum computer could break Bitcoin's ECDSA signatures. QBTC is a separate chain whose validators sign with ML-DSA, and it tracks the Bitcoin UTXO set. Eligibility is live: whoever controls an eligible unspent output at the time of the claim can claim it. Bitcoin is never touched — no bridge, no peg, no custodian.
 
@@ -57,6 +57,6 @@ Total supply is hard-capped at 21M QBTC. No sale, no investor allocation, no tea
 
 ## Status
 
-- Network: a test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for early 2027.
+- Network: a test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes.
 - Claims: the self-claim supports P2PKH and P2WPKH outputs today.
 - Security: a pre-launch security review is in progress. Mainnet follows after it closes.

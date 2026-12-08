@@ -1,6 +1,6 @@
 # QBTC — Full Documentation
 
-> The first quantum-resistant Bitcoin chain. Every Bitcoin holder gets a 1:1 entitlement claimable by zero-knowledge proof. Consensus signed by NIST FIPS 204 (ML-DSA). Pre-mainnet, mainnet planned for early 2027.
+> The first quantum-resistant Bitcoin chain. Every Bitcoin holder gets a 1:1 entitlement claimable by zero-knowledge proof. Consensus signed by NIST FIPS 204 (ML-DSA). Pre-mainnet, mainnet planned for right after the security audit closes.
 
 This file concatenates all QBTC documentation pages in curated reading order for LLM ingestion. Sources are at https://docs.qbtc.net and https://github.com/btcq-org/docs.
 
@@ -16,7 +16,7 @@ A large quantum computer could break Bitcoin's signatures. QBTC is a separate ch
 
 The self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
 
-**Note:** **Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for early 2027, after the pre-launch security review closes. See the [Roadmap](/learn/roadmap).
+**Note:** **Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. See the [Roadmap](/learn/roadmap).
 
 ## Choose your path
 
@@ -319,7 +319,7 @@ Source: https://docs.qbtc.net/learn/for-btc-holders
 
 **Note:** **1 BTC in an eligible output = 1 QBTC claimable.** Supported today: P2PKH (`1…`) and P2WPKH (`bc1q…`). No signup. No fees to the project.
 
-**Note:** **Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for early 2027. You do not need to take any action right now. Your BTC is yours.
+**Note:** **Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. You do not need to take any action right now. Your BTC is yours.
 
 ## The short version
 
@@ -493,7 +493,7 @@ Source: https://docs.qbtc.net/learn/roadmap
 
 QBTC is pre-mainnet. The protocol substrate (post-quantum consensus, ZK-gated claims, the UTXO mirror) runs on a public test network that started in March 2026. The test network may be reset.
 
-**Mainnet: a fresh genesis, planned for early 2027.** Mainnet follows after the pre-launch security review closes.
+**Mainnet: a fresh genesis, planned for right after the security audit closes.**
 
 ## Component status
 
@@ -682,7 +682,7 @@ A test network has run since March 2026. It is public and may be reset. Mainnet 
 
 ### When does mainnet ship?
 
-**Planned for early 2027.** Mainnet is a fresh genesis. It follows after the pre-launch security review closes. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
+**Planned for right after the security audit closes.** Mainnet is a fresh genesis. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
 
 ### What's actually in the code today vs. just specified?
 
@@ -1032,7 +1032,7 @@ The wallet signs a digest with the Bitcoin key and sends the signature to a prov
 
 Source: https://docs.qbtc.net/build/running-a-node
 
-**Note:** **Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for early 2027. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/btcq-org/qbtc) for the latest values.
+**Note:** **Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/btcq-org/qbtc) for the latest values.
 
 **Note:** **Launch build.** This page describes the launch build: ML-DSA-65 keys, and a Bitcoin reader built into `qbtcd`. The current test network runs an earlier build, and until the relaunch the install script installs that earlier build.
 
@@ -1386,7 +1386,7 @@ QBTC exposes two HTTP surfaces a developer will use:
 * **The Bitcoin risk indexer** (`https://api.qbtc.net`) — indexes the **real Bitcoin UTXO set** (the claimable universe). Its data is valid for mainnet planning today.
 * **The QBTC chain** — standard Cosmos SDK REST/gRPC. The hosted gateway below points at the **current public test network** and will change at mainnet.
 
-**Note:** **Test network vs. mainnet.** The Bitcoin indexer reflects real Bitcoin and is stable. The **chain** endpoints serve a public test network (chain ID `qbtc`) that has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for early 2027. The host, chain ID, and on-chain state can all change at mainnet. Treat chain endpoints as illustrative, not durable.
+**Note:** **Test network vs. mainnet.** The Bitcoin indexer reflects real Bitcoin and is stable. The **chain** endpoints serve a public test network (chain ID `qbtc`) that has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The host, chain ID, and on-chain state can all change at mainnet. Treat chain endpoints as illustrative, not durable.
 
 ## Bitcoin risk indexer — `https://api.qbtc.net`
 

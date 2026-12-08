@@ -8,7 +8,7 @@ description: "What Bitcoin holders need to know about claiming QBTC: 1:1 for eli
 </Check>
 
 <Info>
-**Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for early 2027. You do not need to take any action right now. Your BTC is yours.
+**Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. You do not need to take any action right now. Your BTC is yours.
 </Info>
 
 ## The short version

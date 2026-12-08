@@ -1,11 +1,11 @@
 ---
 title: "Roadmap"
-description: "QBTC is pre-mainnet. A test network has run since March 2026; mainnet is a fresh genesis, planned for early 2027. Component-level status table."
+description: "QBTC is pre-mainnet. A test network has run since March 2026; mainnet is a fresh genesis, planned for right after the security audit closes. Component-level status table."
 ---
 
 QBTC is pre-mainnet. The protocol substrate (post-quantum consensus, ZK-gated claims, the UTXO mirror) runs on a public test network that started in March 2026. The test network may be reset.
 
-**Mainnet: a fresh genesis, planned for early 2027.** Mainnet follows after the pre-launch security review closes.
+**Mainnet: a fresh genesis, planned for right after the security audit closes.**
 
 ## Component status
 
