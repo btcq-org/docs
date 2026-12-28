@@ -9,7 +9,7 @@ description: "QBTC's logo and wordmark in light/dark variants, plus brand colors
 
 ## What's available
 
-QBTC's logo and wordmark are available in light and dark variants. Source SVGs are committed to the docs repository at [logo/](https://github.com/btcq-org/docs/tree/main/logo).
+QBTC's logo and wordmark are available in light and dark variants. Source SVGs are committed to the docs repository at [logo/](https://github.com/qbtc-net/docs/tree/main/logo).
 
 * `qbtc-logo-light.svg`, gold coin + wordmark for use on light backgrounds.
 * `qbtc-logo-dark.svg`, gold coin + wordmark for use on dark backgrounds.

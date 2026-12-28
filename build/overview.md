@@ -22,5 +22,5 @@ Documentation for developers, integrators, and node operators. If you want to un
 
 ## Source
 
-* Chain code: [github.com/btcq-org](https://github.com/btcq-org).
+* Chain code: [github.com/qbtc-net](https://github.com/qbtc-net).
 * Modules in use are documented in the [Protocol Specification](/research/protocol-spec).

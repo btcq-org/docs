@@ -7,7 +7,7 @@ QBTC consensus is **CometBFT, forked** to use ML-DSA signatures instead of Ed255
 
 ## Consensus engine
 
-The chain depends on `github.com/btcq-org/cometbft`, a fork of CometBFT that replaces Ed25519 with ML-DSA throughout the consensus signing path. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
+The chain depends on `github.com/qbtc-net/cometbft`, a fork of CometBFT that replaces Ed25519 with ML-DSA throughout the consensus signing path. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
 
 ## Validator set
 

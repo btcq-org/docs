@@ -2,7 +2,7 @@
 
 > The first quantum-resistant Bitcoin chain. Every Bitcoin holder gets a 1:1 entitlement claimable by zero-knowledge proof. Consensus signed by NIST FIPS 204 (ML-DSA). Pre-mainnet, mainnet planned for right after the security audit closes.
 
-This file concatenates all QBTC documentation pages in curated reading order for LLM ingestion. Sources are at https://docs.qbtc.net and https://github.com/btcq-org/docs.
+This file concatenates all QBTC documentation pages in curated reading order for LLM ingestion. Sources are at https://docs.qbtc.net and https://github.com/qbtc-net/docs.
 
 ---
 
@@ -664,7 +664,7 @@ Yes, at the account level and at consensus. Validators sign consensus messages w
 
 ### Where can I read the code?
 
-[github.com/btcq-org](https://github.com/btcq-org).
+[github.com/qbtc-net](https://github.com/qbtc-net).
 
 ### Where can I look up QBTC transactions, blocks, and balances?
 
@@ -713,7 +713,7 @@ Documentation for developers, integrators, and node operators. If you want to un
 
 ## Source
 
-* Chain code: [github.com/btcq-org](https://github.com/btcq-org).
+* Chain code: [github.com/qbtc-net](https://github.com/qbtc-net).
 * Modules in use are documented in the [Protocol Specification](/research/protocol-spec).
 
 ---
@@ -761,7 +761,7 @@ Notable chain parameters:
 
 QBTC depends on a fork of CometBFT that introduces a new `crypto/mldsa` package and routes consensus signing through ML-DSA (CRYSTALS-Dilithium / FIPS 204) instead of Ed25519.
 
-Every validator's consensus key is an ML-DSA key, every vote is signed with ML-DSA, every block-commit signature is ML-DSA. No wrapper or sidecar layer. The fork is maintained at `github.com/btcq-org/cometbft`.
+Every validator's consensus key is an ML-DSA key, every vote is signed with ML-DSA, every block-commit signature is ML-DSA. No wrapper or sidecar layer. The fork is maintained at `github.com/qbtc-net/cometbft`.
 
 QBTC uses the ML-DSA-65 parameter set. ML-DSA-65 signatures are larger than Ed25519 (3309 bytes vs. 64 bytes per FIPS 204), which affects block size and bandwidth. The trade-off is intentional: the consensus path has no ECDSA or Ed25519 dependency. Accounts use ML-DSA-65 as well. The chain rejects all other account key types, including secp256k1, ed25519 and multisig.
 
@@ -848,7 +848,7 @@ The chain's consensus signing path uses **ML-DSA** (Module-Lattice-Based Digital
 
 Every validator's consensus key is an ML-DSA key. Every consensus vote, every block-commit signature, every gossip message is signed with ML-DSA. There is no ECDSA or Ed25519 dependency anywhere in the consensus path.
 
-Implemented via a fork of CometBFT at `github.com/btcq-org/cometbft`, which adds a `crypto/mldsa` package and routes signing through it.
+Implemented via a fork of CometBFT at `github.com/qbtc-net/cometbft`, which adds a `crypto/mldsa` package and routes signing through it.
 
 If validators signed with Ed25519, a quantum-capable adversary could forge a validator signature and rewrite chain history. ML-DSA is lattice-based and is believed secure against known classical and quantum attacks. QBTC uses the ML-DSA-65 parameter set (NIST security category 3).
 
@@ -896,7 +896,7 @@ Accounts use ML-DSA-65 too. Every account, including the validator operator acco
 ## References
 
 * NIST FIPS 204: ML-DSA specification.
-* `github.com/btcq-org/cometbft`: the forked CometBFT.
+* `github.com/qbtc-net/cometbft`: the forked CometBFT.
 * `x/qbtc/zk/`: PLONK circuits and on-chain verifier in the chain code.
 * [Protocol Specification §1, §2.3](/research/protocol-spec).
 
@@ -910,7 +910,7 @@ QBTC consensus is **CometBFT, forked** to use ML-DSA signatures instead of Ed255
 
 ## Consensus engine
 
-The chain depends on `github.com/btcq-org/cometbft`, a fork of CometBFT that replaces Ed25519 with ML-DSA throughout the consensus signing path. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
+The chain depends on `github.com/qbtc-net/cometbft`, a fork of CometBFT that replaces Ed25519 with ML-DSA throughout the consensus signing path. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
 
 ## Validator set
 
@@ -1032,7 +1032,7 @@ The wallet signs a digest with the Bitcoin key and sends the signature to a prov
 
 Source: https://docs.qbtc.net/build/running-a-node
 
-**Note:** **Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/btcq-org/qbtc) for the latest values.
+**Note:** **Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/qbtc-net/qbtc) for the latest values.
 
 **Note:** **Launch build.** This page describes the launch build: ML-DSA-65 keys, and a Bitcoin reader built into `qbtcd`. The current test network runs an earlier build, and until the relaunch the install script installs that earlier build.
 
@@ -1052,25 +1052,25 @@ Validators also need a **Bitcoin full node** (Bitcoin Core with RPC enabled). Th
 The chain repo ships an install script that downloads the `qbtcd` binary to `/usr/local/bin`, optionally sets up Cosmovisor for upgrade management, initializes the node home directory, downloads the genesis file, and installs a `systemd` service.
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash
 ```
 
-To pin a specific version (recommended for reproducibility — check the [releases page](https://github.com/btcq-org/qbtc/releases) for the current version):
+To pin a specific version (recommended for reproducibility — check the [releases page](https://github.com/qbtc-net/qbtc/releases) for the current version):
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh | bash -s -- -v <version>
+curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash -s -- -v <version>
 ```
 
 or via environment variable:
 
 ```bash
-QBTC_VERSION=<version> bash -c "$(curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh)"
+QBTC_VERSION=<version> bash -c "$(curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh)"
 ```
 
 **Note:** Piping a remote script straight into `bash` runs unreviewed code as your user. If you prefer to inspect it first:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh -o qbtc-install.sh
+curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh -o qbtc-install.sh
 less qbtc-install.sh
 bash qbtc-install.sh
 ```
@@ -1192,7 +1192,7 @@ Syncing a QBTC node from genesis can take a long time — blocks contain ML-DSA 
 If you would rather build the binaries yourself:
 
 ```bash
-git clone https://github.com/btcq-org/qbtc.git
+git clone https://github.com/qbtc-net/qbtc.git
 cd qbtc
 make build
 ```
@@ -1212,7 +1212,7 @@ For a throwaway local devnet, the repo includes a helper:
 
 ## Keeping your node updated
 
-New `qbtcd` releases are published on the [releases page](https://github.com/btcq-org/qbtc/releases). There are two kinds of update, and they are handled differently.
+New `qbtcd` releases are published on the [releases page](https://github.com/qbtc-net/qbtc/releases). There are two kinds of update, and they are handled differently.
 
 **Note:** Stay current. When the team schedules an on-chain upgrade, a node still running the old binary can halt or fall out of consensus at the upgrade height. Running behind also means missing blocks and risking downtime jailing if you validate.
 
@@ -1373,7 +1373,7 @@ Repeat the whole flow per validator, on separate machines (or separate `--home` 
 
 * [Architecture](/build/architecture), how `qbtcd`, its Bitcoin reader, and the Bitcoin node fit together.
 * [Consensus & Validators](/build/consensus), validator economics and emission.
-* [Chain repository](https://github.com/btcq-org/qbtc), source of truth for versions and endpoints.
+* [Chain repository](https://github.com/qbtc-net/qbtc), source of truth for versions and endpoints.
 
 ---
 
@@ -1494,7 +1494,7 @@ Read the live `x/qbtc` parameters from the gateway:
 curl -s "https://api.vultisig.com/qbtc-rpc/qbtc/v1/params" | jq '.params'
 ```
 
-The defaults live in [`constants/constants.go`](https://github.com/btcq-org/qbtc/blob/main/constants/constants.go). Values on the current test network:
+The defaults live in [`constants/constants.go`](https://github.com/qbtc-net/qbtc/blob/main/constants/constants.go). Values on the current test network:
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -1508,7 +1508,7 @@ The defaults live in [`constants/constants.go`](https://github.com/btcq-org/qbtc
 * [Architecture](/build/architecture), how the chain and indexer fit together.
 * [Claim Mechanism](/build/claim-mechanism), the claim message and proof flow.
 * [Running a Node](/build/running-a-node), to expose your own REST/gRPC.
-* [Chain repository](https://github.com/btcq-org/qbtc), the source of truth.
+* [Chain repository](https://github.com/qbtc-net/qbtc), the source of truth.
 
 ---
 
@@ -1543,13 +1543,13 @@ Source: https://docs.qbtc.net/research/protocol-spec
 
 Specification of the QBTC chain code for implementers and researchers. If this page and the code differ, the code is correct.
 
-Citations refer to the QBTC source code at `github.com/btcq-org/qbtc`.
+Citations refer to the QBTC source code at `github.com/qbtc-net/qbtc`.
 
 ## 1. Consensus
 
 QBTC consensus is **CometBFT, forked** to replace Ed25519 with ML-DSA (CRYSTALS-Dilithium, FIPS 204) throughout the consensus signing path.
 
-* Source: `github.com/btcq-org/cometbft`.
+* Source: `github.com/qbtc-net/cometbft`.
 * Replaces `crypto/ed25519` with `crypto/mldsa` for validator consensus keys, vote signing, and block-commit signatures.
 * ML-DSA-65 parameter set (NIST security category 3).
 * Signature size: 3309 bytes (~3.3 KB). Public key size: 1952 bytes (~1.9 KB). Per FIPS 204.
@@ -1742,8 +1742,8 @@ Standard SDK semantics apply for all of these.
 
 ## References
 
-* `github.com/btcq-org/qbtc` (chain implementation)
-* `github.com/btcq-org/cometbft` (forked CometBFT)
+* `github.com/qbtc-net/qbtc` (chain implementation)
+* `github.com/qbtc-net/cometbft` (forked CometBFT)
 * Standard Cosmos SDK documentation at `docs.cosmos.network`.
 * NIST FIPS 204 (ML-DSA specification).
 
@@ -2027,7 +2027,7 @@ Terms used throughout the QBTC documentation.
 * **Bitcoin reader** — The part of `qbtcd` (`x/qbtc/btcreader`) that fetches new Bitcoin blocks from a validator's own Bitcoin Core node, checks them, and caches them so the validator can attest them in its vote extensions.
 * **Claim** — A QBTC entitlement tied 1:1 to a live Bitcoin UTXO in the chain's claim mirror. Exercisable by the holder of the corresponding BTC private key via a ZK proof.
 * **Claim mirror** — The set of all outstanding QBTC entitlements, each tied to a currently-live Bitcoin UTXO. Tracks Bitcoin's UTXO set continuously.
-* **CometBFT** — The BFT consensus engine used by Cosmos chains. QBTC uses a [forked CometBFT](https://github.com/btcq-org/cometbft) with ML-DSA signatures.
+* **CometBFT** — The BFT consensus engine used by Cosmos chains. QBTC uses a [forked CometBFT](https://github.com/qbtc-net/cometbft) with ML-DSA signatures.
 * **Cosmos SDK** — The framework QBTC is built on. Provides standard modules for staking, governance, IBC, and others.
 * **CRQC** — Cryptographically-Relevant Quantum Computer. A quantum computer capable of breaking 256-bit elliptic-curve cryptography in practical time.
 * **ECDSA** — Elliptic Curve Digital Signature Algorithm. Bitcoin's signature scheme. Quantum-vulnerable.
@@ -2080,7 +2080,7 @@ Source: https://docs.qbtc.net/resources/brand-assets
 
 ## What's available
 
-QBTC's logo and wordmark are available in light and dark variants. Source SVGs are committed to the docs repository at [logo/](https://github.com/btcq-org/docs/tree/main/logo).
+QBTC's logo and wordmark are available in light and dark variants. Source SVGs are committed to the docs repository at [logo/](https://github.com/qbtc-net/docs/tree/main/logo).
 
 * `qbtc-logo-light.svg`, gold coin + wordmark for use on light backgrounds.
 * `qbtc-logo-dark.svg`, gold coin + wordmark for use on dark backgrounds.

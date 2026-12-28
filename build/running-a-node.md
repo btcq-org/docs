@@ -4,7 +4,7 @@ description: "Run a QBTC node and create a validator: install qbtcd, configure t
 ---
 
 <Info>
-**Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/btcq-org/qbtc) for the latest values.
+**Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/qbtc-net/qbtc) for the latest values.
 </Info>
 
 <Warning>
@@ -27,26 +27,26 @@ Validators also need a **Bitcoin full node** (Bitcoin Core with RPC enabled). Th
 The chain repo ships an install script that downloads the `qbtcd` binary to `/usr/local/bin`, optionally sets up Cosmovisor for upgrade management, initializes the node home directory, downloads the genesis file, and installs a `systemd` service.
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash
 ```
 
-To pin a specific version (recommended for reproducibility — check the [releases page](https://github.com/btcq-org/qbtc/releases) for the current version):
+To pin a specific version (recommended for reproducibility — check the [releases page](https://github.com/qbtc-net/qbtc/releases) for the current version):
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh | bash -s -- -v <version>
+curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash -s -- -v <version>
 ```
 
 or via environment variable:
 
 ```bash
-QBTC_VERSION=<version> bash -c "$(curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh)"
+QBTC_VERSION=<version> bash -c "$(curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh)"
 ```
 
 <Tip>
 Piping a remote script straight into `bash` runs unreviewed code as your user. If you prefer to inspect it first:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/btcq-org/qbtc/main/scripts/install.sh -o qbtc-install.sh
+curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh -o qbtc-install.sh
 less qbtc-install.sh
 bash qbtc-install.sh
 ```
@@ -171,7 +171,7 @@ State sync skips verifying the full block history — you are trusting that the 
 If you would rather build the binaries yourself:
 
 ```bash
-git clone https://github.com/btcq-org/qbtc.git
+git clone https://github.com/qbtc-net/qbtc.git
 cd qbtc
 make build
 ```
@@ -191,7 +191,7 @@ For a throwaway local devnet, the repo includes a helper:
 
 ## Keeping your node updated
 
-New `qbtcd` releases are published on the [releases page](https://github.com/btcq-org/qbtc/releases). There are two kinds of update, and they are handled differently.
+New `qbtcd` releases are published on the [releases page](https://github.com/qbtc-net/qbtc/releases). There are two kinds of update, and they are handled differently.
 
 <Warning>
 Stay current. When the team schedules an on-chain upgrade, a node still running the old binary can halt or fall out of consensus at the upgrade height. Running behind also means missing blocks and risking downtime jailing if you validate.
@@ -362,4 +362,4 @@ The exact subcommand names and flags above follow Cosmos SDK v0.55. If anything 
 
 * [Architecture](/build/architecture), how `qbtcd`, its Bitcoin reader, and the Bitcoin node fit together.
 * [Consensus & Validators](/build/consensus), validator economics and emission.
-* [Chain repository](https://github.com/btcq-org/qbtc), source of truth for versions and endpoints.
+* [Chain repository](https://github.com/qbtc-net/qbtc), source of truth for versions and endpoints.

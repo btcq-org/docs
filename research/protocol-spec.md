@@ -5,13 +5,13 @@ description: "Canonical specification of the QBTC chain: state, ingestion, claim
 
 Specification of the QBTC chain code for implementers and researchers. If this page and the code differ, the code is correct.
 
-Citations refer to the QBTC source code at `github.com/btcq-org/qbtc`.
+Citations refer to the QBTC source code at `github.com/qbtc-net/qbtc`.
 
 ## 1. Consensus
 
 QBTC consensus is **CometBFT, forked** to replace Ed25519 with ML-DSA (CRYSTALS-Dilithium, FIPS 204) throughout the consensus signing path.
 
-* Source: `github.com/btcq-org/cometbft`.
+* Source: `github.com/qbtc-net/cometbft`.
 * Replaces `crypto/ed25519` with `crypto/mldsa` for validator consensus keys, vote signing, and block-commit signatures.
 * ML-DSA-65 parameter set (NIST security category 3).
 * Signature size: 3309 bytes (~3.3 KB). Public key size: 1952 bytes (~1.9 KB). Per FIPS 204.
@@ -204,7 +204,7 @@ Standard SDK semantics apply for all of these.
 
 ## References
 
-* `github.com/btcq-org/qbtc` (chain implementation)
-* `github.com/btcq-org/cometbft` (forked CometBFT)
+* `github.com/qbtc-net/qbtc` (chain implementation)
+* `github.com/qbtc-net/cometbft` (forked CometBFT)
 * Standard Cosmos SDK documentation at `docs.cosmos.network`.
 * NIST FIPS 204 (ML-DSA specification).

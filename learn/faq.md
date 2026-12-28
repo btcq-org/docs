@@ -129,7 +129,7 @@ Yes, at the account level and at consensus. Validators sign consensus messages w
 
 ### Where can I read the code?
 
-[github.com/btcq-org](https://github.com/btcq-org).
+[github.com/qbtc-net](https://github.com/qbtc-net).
 
 ### Where can I look up QBTC transactions, blocks, and balances?
 
