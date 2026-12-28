@@ -51,7 +51,7 @@ Total supply is hard-capped at 21M QBTC. No sale, no investor allocation, no tea
 - [Project website](https://qbtc.net)
 - [Block explorer](https://explorer.qbtc.net)
 - [Risk indexer (per-script-type quantum-vulnerable BTC breakdown)](https://indexer.qbtc.net)
-- [GitHub organization](https://github.com/btcq-org)
+- [GitHub organization](https://github.com/qbtc-net)
 - [X / Twitter](https://x.com/qbtc_net)
 - [Discord](https://discord.gg/anMfAjtCPZ)
 

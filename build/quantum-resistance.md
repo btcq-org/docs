@@ -11,7 +11,7 @@ The chain's consensus signing path uses **ML-DSA** (Module-Lattice-Based Digital
 
 Every validator's consensus key is an ML-DSA key. Every consensus vote, every block-commit signature, every gossip message is signed with ML-DSA. There is no ECDSA or Ed25519 dependency anywhere in the consensus path.
 
-Implemented via a fork of CometBFT at `github.com/btcq-org/cometbft`, which adds a `crypto/mldsa` package and routes signing through it.
+Implemented via a fork of CometBFT at `github.com/qbtc-net/cometbft`, which adds a `crypto/mldsa` package and routes signing through it.
 
 If validators signed with Ed25519, a quantum-capable adversary could forge a validator signature and rewrite chain history. ML-DSA is lattice-based and is believed secure against known classical and quantum attacks. QBTC uses the ML-DSA-65 parameter set (NIST security category 3).
 
@@ -59,6 +59,6 @@ Accounts use ML-DSA-65 too. Every account, including the validator operator acco
 ## References
 
 * NIST FIPS 204: ML-DSA specification.
-* `github.com/btcq-org/cometbft`: the forked CometBFT.
+* `github.com/qbtc-net/cometbft`: the forked CometBFT.
 * `x/qbtc/zk/`: PLONK circuits and on-chain verifier in the chain code.
 * [Protocol Specification §1, §2.3](/research/protocol-spec).

@@ -118,7 +118,7 @@ Read the live `x/qbtc` parameters from the gateway:
 curl -s "https://api.vultisig.com/qbtc-rpc/qbtc/v1/params" | jq '.params'
 ```
 
-The defaults live in [`constants/constants.go`](https://github.com/btcq-org/qbtc/blob/main/constants/constants.go). Values on the current test network:
+The defaults live in [`constants/constants.go`](https://github.com/qbtc-net/qbtc/blob/main/constants/constants.go). Values on the current test network:
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -132,4 +132,4 @@ The defaults live in [`constants/constants.go`](https://github.com/btcq-org/qbtc
 * [Architecture](/build/architecture), how the chain and indexer fit together.
 * [Claim Mechanism](/build/claim-mechanism), the claim message and proof flow.
 * [Running a Node](/build/running-a-node), to expose your own REST/gRPC.
-* [Chain repository](https://github.com/btcq-org/qbtc), the source of truth.
+* [Chain repository](https://github.com/qbtc-net/qbtc), the source of truth.
