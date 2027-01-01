@@ -8,24 +8,36 @@ description: "What Bitcoin holders need to know about claiming QBTC: 1:1 for eli
 </Check>
 
 <Info>
-**Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. You do not need to take any action right now. Your BTC is yours.
+**Claims are not open yet.** Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. No date is set for that vote. You do not need to take any action right now. Your BTC is yours.
 </Info>
 
 ## The short version
 
-If you control Bitcoin in an eligible output, you can claim an equal amount of QBTC. You claim with a zero-knowledge proof of control of your Bitcoin address. The claim does not publish your Bitcoin public key on chain.
+Once claims open, whoever controls Bitcoin in an eligible output can claim an equal amount of QBTC. You claim with a zero-knowledge proof of control of your Bitcoin address. The claim does not publish your Bitcoin public key on chain.
 
-Eligibility is live, with no snapshot date: whoever controls an eligible unspent output at the time of the claim can claim it. A new output needs 144 Bitcoin confirmations (about one day) before it can claim. Holders can claim at mainnet, wait years, or never claim. The only exception: **dormant exposed-key BTC** (outputs that have not moved for more than 17 years and whose public keys are visible on chain, mostly Satoshi-era P2PK outputs) can be reclaimed by on-chain governance votes. The cutoff is a Bitcoin block height written into each proposal. If your BTC is not in those categories, your claim is not affected.
+Eligibility is live, with no snapshot date: whoever controls an eligible unspent output at the time of the claim can claim it. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim. Governance can change that number.
+
+Once claims open, holders can claim right away, wait years, or never claim. **Waiting carries one risk.** Governance can vote to reclaim the entitlement of any output that has not been claimed. The stated policy today covers only dormant exposed-key BTC: outputs that have not moved for more than 17 years and whose public key is visible on chain. That is a policy, not a rule of the chain, and a later vote can go beyond it. A reclaim never touches the coins on Bitcoin.
 
 **Claiming QBTC cannot cost you any Bitcoin.** Nothing about the process moves, spends, or locks your BTC. The claim never sends a Bitcoin transaction.
 
 ## What you need to know
 
 * **You own the claim if you own the BTC.** The claim is computed from the Bitcoin UTXO set, not from a registration or signup. Whoever controls the private key for a Bitcoin address controls the corresponding QBTC claim.
-* **You claim from a wallet that supports QBTC claims.** The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. No Bitcoin transaction is sent.
+* **You claim with the [claim app](#the-claim-app), or from a wallet that supports QBTC claims.** The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. No Bitcoin transaction is sent.
 * **Your BTC public key does not go on chain.** The claim transaction shows only the hash of the address being claimed and the destination QBTC address.
 * **Every QBTC account is post-quantum.** QBTC accounts use ML-DSA-65 keys, and the chain accepts no other key type. Claim to an address from a wallet that supports ML-DSA-65. Vultisig supports ML-DSA-65 from launch. QBTC sent to any other kind of address can never be spent.
 * **You can batch claims.** A single transaction can claim up to 50 UTXOs from the same Bitcoin address.
+
+## The claim app
+
+The claim web app is at `https://claim.qbtc.net`, for use once claims open. It takes you through five steps: your Bitcoin address, the outputs to claim, the QBTC address that receives the coins, the signature, and the claim itself.
+
+* **Browser wallets and Ledger** sign in the app: UniSat, OKX Wallet, Xverse and Ledger. In Xverse, use the Native SegWit (`bc1q…`) address, because its default `3…` address cannot claim.
+* **Other wallets** work by copy and paste: copy the claim message, sign it in a wallet such as Sparrow, Electrum, Trezor Suite, Coldcard or Bitcoin Core, and paste the signature back.
+* **The signature must be a BIP-137 (ECDSA) message signature.** Wallets that sign only with BIP-322 cannot be used.
+
+The app asks you to sign a message, never a Bitcoin transaction. It never needs your seed phrase or private key. Check the address in your browser before you sign.
 
 ## Where do I hold my BTC?
 
@@ -33,11 +45,11 @@ The right action depends on how you currently custody your Bitcoin.
 
 ### On a software self-custody wallet
 
-You control your private keys. You can claim with a wallet that supports QBTC claims, if your output is P2PKH or P2WPKH. No action required now.
+You control your private keys. Once claims open, you can claim with the [claim app](#the-claim-app) or a wallet that supports QBTC claims, if your output is P2PKH or P2WPKH. No action required now.
 
 ### On a hardware wallet (Ledger, Trezor, etc.)
 
-You control your keys, so you control your claim. Claiming needs a wallet that supports QBTC claims. Check with your wallet provider for support.
+You control your keys, so you control your claim. The [claim app](#the-claim-app) works with Ledger directly, and with other devices by pasting a signature.
 
 ### On a paper wallet or seed phrase you can still access
 
@@ -58,7 +70,7 @@ ETF and similar wrapped products do not pass through to the underlying holder. T
 Nothing is required. If you want to be prepared:
 
 1. **Make sure you control your BTC keys.** To claim yourself, you must control the keys when you claim.
-2. **Follow [@qbtc_net on X](https://x.com/qbtc_net)** for mainnet launch announcements and wallet support news, or join the [Discord](https://discord.gg/anMfAjtCPZ).
+2. **Follow [@qbtc_net on X](https://x.com/qbtc_net)** to hear when claims open and which wallets support them, or join the [Discord](https://discord.gg/anMfAjtCPZ).
 3. **Read the [Quantum Threat](/learn/quantum-threat) page** so you understand why this matters even if you never plan to claim.
 
 ## Read next

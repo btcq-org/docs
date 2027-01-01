@@ -4,15 +4,15 @@ description: "A separate chain for Bitcoin holders, secured by NIST post-quantum
 mode: "wide"
 ---
 
-**If you control Bitcoin in an eligible output, you can claim an equal amount of QBTC. QBTC is a separate chain secured by post-quantum signatures.**
+**Once governance opens claims, whoever controls Bitcoin in an eligible output can claim an equal amount of QBTC. QBTC is a separate chain secured by post-quantum signatures.**
 
 A large quantum computer could break Bitcoin's signatures. QBTC is a separate chain whose validators sign with ML-DSA, a NIST post-quantum signature scheme. The chain tracks the Bitcoin UTXO set. Eligibility is live: whoever controls an eligible unspent output at the time of the claim can claim it. Your Bitcoin stays on Bitcoin.
 
-The self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+The self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim.
 
-<Warning>
-**Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. See the [Roadmap](/learn/roadmap).
-</Warning>
+<Info>
+**Mainnet is live. Claims come next.** Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. See [Mainnet](/build/mainnet) for the network details and the [Roadmap](/learn/roadmap) for status.
+</Info>
 
 ## Choose your path
 

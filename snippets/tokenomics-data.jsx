@@ -13,7 +13,7 @@ export const tokenomicsData = {
       name: "Other mined BTC",
       share: 91.1,
       hideShare: true,
-      detail: "Each unspent output has a claim entry. At launch, P2PKH and P2WPKH outputs with compressed keys claim 1:1 by proof. Other types: to be confirmed.",
+      detail: "Each unspent output has a claim entry. Once claims open, P2PKH and P2WPKH outputs with compressed keys claim 1:1 by proof. Other types: to be confirmed.",
     },
     {
       key: "reclaimable",

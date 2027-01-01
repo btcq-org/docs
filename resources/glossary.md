@@ -8,8 +8,8 @@ Terms used throughout the QBTC documentation.
 * **Bitcoin reader** — The part of `qbtcd` (`x/qbtc/btcreader`) that fetches new Bitcoin blocks from a validator's own Bitcoin Core node, checks them, and caches them so the validator can attest them in its vote extensions.
 * **Claim** — A QBTC entitlement tied 1:1 to a live Bitcoin UTXO in the chain's claim mirror. Exercisable by the holder of the corresponding BTC private key via a ZK proof.
 * **Claim mirror** — The set of all outstanding QBTC entitlements, each tied to a currently-live Bitcoin UTXO. Tracks Bitcoin's UTXO set continuously.
-* **CometBFT** — The BFT consensus engine used by Cosmos chains. QBTC uses a [forked CometBFT](https://github.com/qbtc-net/cometbft) with ML-DSA signatures.
-* **Cosmos SDK** — The framework QBTC is built on. Provides standard modules for staking, governance, IBC, and others.
+* **CometBFT** — The BFT consensus engine used by Cosmos chains. QBTC uses CometBFT v0.40 with ML-DSA-65 signatures.
+* **Cosmos SDK** — The framework QBTC is built on. Provides standard modules for staking, governance, and others.
 * **CRQC** — Cryptographically-Relevant Quantum Computer. A quantum computer capable of breaking 256-bit elliptic-curve cryptography in practical time.
 * **ECDSA** — Elliptic Curve Digital Signature Algorithm. Bitcoin's signature scheme. Quantum-vulnerable.
 * **EmissionCurve** — An on-chain parameter that controls how fast the Reserve Module is drawn down per block to validators. A governance vote can change it.

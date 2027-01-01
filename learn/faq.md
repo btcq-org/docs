@@ -35,7 +35,7 @@ The exchange controls the private keys, which means the exchange controls the cl
 
 ### What if my BTC is on a hardware wallet (Ledger, Trezor)?
 
-You control your keys, so you control your claim. Claiming needs a wallet that supports QBTC claims. Check with your wallet provider for support.
+You control your keys, so you control your claim. The [claim app](/learn/for-btc-holders#the-claim-app) works with Ledger directly, and with other devices by pasting a signature.
 
 ### What if my BTC is in a paper wallet or seed phrase I have stored offline?
 
@@ -53,11 +53,11 @@ If you can't sign a proof of ownership, you can't claim. This is the same securi
 
 ### Do I need to do anything now?
 
-No. Most holders can claim whenever they want, or never. The exception is **dormant exposed-key BTC**: outputs that have not moved for more than 17 years and whose public keys are already on chain (mostly Satoshi-era P2PK outputs). QBTC governance votes can reclaim those. The cutoff is a Bitcoin block height written into each proposal. If your BTC is not in that category, your claim is not affected by waiting.
+No. Claims are not open yet, and a governance vote switches them on. After that you can claim whenever you want, or never. Waiting carries one risk. Governance can vote to reclaim the entitlement of any output that has not been claimed. The stated policy today covers only dormant exposed-key BTC: outputs that have not moved for more than 17 years and whose public key is visible on chain. That is a policy, not a rule of the chain, and a later vote can go beyond it.
 
 ### How do I claim?
 
-You use a wallet that supports QBTC claims. The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. The self-claim supports P2PKH and P2WPKH outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim. See [For BTC Holders](/learn/for-btc-holders).
+Claims are not open yet. Once they are, you use the [claim app](/learn/for-btc-holders#the-claim-app) at `https://claim.qbtc.net`, or a wallet that supports QBTC claims. The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. The self-claim supports P2PKH and P2WPKH outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim. See [For BTC Holders](/learn/for-btc-holders).
 
 ### What if I've already moved my BTC?
 
@@ -93,7 +93,7 @@ It can in principle, via a soft fork. But: (1) post-quantum signatures are much 
 
 ### Will QBTC become redundant if Bitcoin ships a post-quantum upgrade?
 
-No. QBTC and a Bitcoin soft fork (such as BIP-360) solve different problems and can coexist indefinitely. The soft fork, if and when Bitcoin Core ships it, gives holders a new post-quantum output type they can voluntarily migrate to. QBTC is a separate chain with post-quantum signatures at consensus, a zero-knowledge claim that keeps your public key off chain, and a governance mechanism for the dormant-coin problem that no soft fork can address (the holders aren't there to migrate). The two paths can coexist: claim QBTC at mainnet, hold BTC on Bitcoin, and migrate through a soft fork later. Both options stay open.
+No. QBTC and a Bitcoin soft fork (such as BIP-360) solve different problems and can coexist indefinitely. The soft fork, if and when Bitcoin Core ships it, gives holders a new post-quantum output type they can voluntarily migrate to. QBTC is a separate chain with post-quantum signatures at consensus, a zero-knowledge claim that keeps your public key off chain, and a governance mechanism for the dormant-coin problem that no soft fork can address (the holders aren't there to migrate). The two paths can coexist: claim QBTC once claims open, hold BTC on Bitcoin, and migrate through a soft fork later. Both options stay open.
 
 ### What about a Bitcoin hard fork?
 
@@ -107,7 +107,7 @@ Bitcoin's social consensus does not accept hard forks that change rules affectin
 
 ### Is there a team allocation?
 
-No sale, no investor allocation, no team allocation at genesis, no vesting. The entire **claimable** supply belongs to existing Bitcoin holders (1:1 with BTC). Each governance reclaim of dormant exposed-key BTC splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The two funds are the only project share. One mint at genesis: 50 QBTC, committed to securing the chain during the genesis period. In exchange, the 50 BTC coinbase output of Bitcoin's genesis block (block 0) can never be claimed, because Bitcoin never added it to its UTXO set. So the total stays within 21 million. See [Fair Launch Principles](/learn/fair-launch) for the full disclosure.
+No sale, no investor allocation, no team allocation at genesis, no vesting. The entire **claimable** supply belongs to existing Bitcoin holders (1:1 with BTC). Each governance reclaim of dormant exposed-key BTC splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The two funds are the only project share of reclaimed QBTC. Genesis minted 200 QBTC, 50 to each of the four genesis validators, to secure the chain during the genesis period. See [Fair Launch Principles](/learn/fair-launch) for the full disclosure.
 
 ### Where do validator rewards come from?
 
@@ -121,11 +121,11 @@ No. No public sale, no presale, no investor rounds. There is no way to buy QBTC 
 
 ### What's QBTC built on?
 
-The Cosmos SDK, with consensus on a forked CometBFT that uses ML-DSA-65 (Dilithium / FIPS 204) signatures instead of Ed25519.
+The Cosmos SDK v0.55, with consensus on CometBFT v0.40 using ML-DSA-65 (Dilithium / FIPS 204) signatures instead of Ed25519.
 
 ### Does QBTC use ECDSA anywhere?
 
-Yes, at the account level and at consensus. Validators sign consensus messages with ML-DSA-65. Every account, including the validator operator account, uses an ML-DSA-65 key. The chain rejects all other key types, including secp256k1, ed25519 and multisig. The claim also checks a Bitcoin ECDSA signature inside the zero-knowledge proof.
+Not for QBTC signatures. Validators sign consensus messages with ML-DSA-65. Every account, including the validator operator account, uses an ML-DSA-65 key. The chain rejects all other key types, including secp256k1, ed25519 and multisig. The one place ECDSA appears is the claim: the zero-knowledge proof checks a Bitcoin ECDSA signature.
 
 ### Where can I read the code?
 
@@ -137,18 +137,18 @@ The QBTC block explorer is at [explorer.qbtc.net](https://explorer.qbtc.net). Fo
 
 ### Is there a security review?
 
-A pre-launch security review is in progress. Mainnet follows after it closes.
+A security review of the chain code is in progress.
 
 ## Status
 
 ### Is QBTC live?
 
-A test network has run since March 2026. It is public and may be reset. Mainnet is not live yet. See [Roadmap](/learn/roadmap).
+Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. See [Mainnet](/build/mainnet) for the chain ID, endpoints and parameters. A separate public test network also runs, and may be reset.
 
-### When does mainnet ship?
+### When do claims open?
 
-**Planned for right after the security audit closes.** Mainnet is a fresh genesis. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
+When a governance vote switches them on. No date is set for that vote. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
 
 ### What's actually in the code today vs. just specified?
 
-See the [Roadmap](/learn/roadmap) status table. Short version: the post-quantum consensus, the ZK claim verifier, the Bitcoin block ingestion, the user claim mechanism, the Reserve Module, and Cosmos `x/gov` are all in code and run on the test network.
+See the [Roadmap](/learn/roadmap) status table. Short version: the post-quantum consensus, the ZK claim verifier, the Bitcoin block ingestion, the user claim mechanism, the Reserve Module, and Cosmos `x/gov` are all in code and deployed on mainnet. Claims and Reserve emission are switched off there today.

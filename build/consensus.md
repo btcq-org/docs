@@ -1,13 +1,13 @@
 ---
 title: "Consensus & Validators"
-description: "QBTC consensus runs on CometBFT with ML-DSA signatures replacing Ed25519. Staking, distribution, and governance are standard Cosmos modules."
+description: "QBTC consensus runs on CometBFT with ML-DSA-65 validator keys. Staking, distribution, and governance are standard Cosmos modules."
 ---
 
-QBTC consensus is **CometBFT, forked** to use ML-DSA signatures instead of Ed25519. The economic layer is standard Cosmos `x/staking` and `x/distribution`. The only QBTC-specific consensus addition is Bitcoin block ingestion through vote extensions.
+QBTC consensus is **CometBFT** with ML-DSA-65 signatures instead of Ed25519. The economic layer is standard Cosmos `x/staking` and `x/distribution`. The only QBTC-specific consensus addition is Bitcoin block ingestion through vote extensions.
 
 ## Consensus engine
 
-The chain depends on `github.com/qbtc-net/cometbft`, a fork of CometBFT that replaces Ed25519 with ML-DSA throughout the consensus signing path. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
+The chain uses the upstream `github.com/cometbft/cometbft` v0.40.0, which supports ML-DSA-65 keys. The consensus parameters allow `ml_dsa_65` as the only validator key type, and the chain refuses a transaction that changes that list. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
 
 ## Validator set
 
@@ -15,7 +15,7 @@ Validators bond QBTC via the standard Cosmos `x/staking` module (see [Becoming a
 
 * **Bonding**: standard `x/staking` semantics (self-bond from the validator's own account; no inflation, so rewards come from fees and Reserve emission).
 * **Slashing**: standard `x/slashing` — double-sign and downtime.
-* **Unbonding period**: 21 days on the current test network (a genesis parameter; subject to change at mainnet).
+* **Unbonding period**: 21 days on mainnet. Governance can change it.
 * **Validator consensus key**: ML-DSA-65 (`/cosmos.crypto.mldsa65.PubKey`).
 * **Account keys** (including the validator operator account): ML-DSA-65 only. The chain rejects all other key types, including secp256k1, ed25519 and multisig.
 
@@ -28,11 +28,11 @@ In addition to standard Cosmos validator duties, QBTC validators also:
 
 ## Validator rewards
 
-Validators earn from the **Reserve Module** (drawn down per the chain's emission formula) plus transaction fees. There is no inflationary minting. See [Tokenomics](/research/tokenomics) and the [Protocol Specification §2.5](/research/protocol-spec).
+Validators earn from the **Reserve Module** (drawn down per the chain's emission formula) plus transaction fees. There is no inflationary minting. Reserve emission is switched off on mainnet today (`EmissionCurve` is `0`), so validators earn transaction fees only. See [Tokenomics](/research/tokenomics) and the [Protocol Specification §2.5](/research/protocol-spec).
 
 ## Governance
 
-Standard Cosmos `x/gov`. Proposals follow the standard voting period, deposit requirements, and threshold rules. No custom QBTC governance logic.
+Standard Cosmos `x/gov`. Proposals follow the standard voting period, deposit requirements, and threshold rules. On mainnet the voting period is 48 hours and the minimum deposit is 0.1 QBTC. See [Mainnet](/build/mainnet#governance) for all values. No custom QBTC governance logic.
 
 ## Read next
 

@@ -1,20 +1,94 @@
 ---
 title: "API Reference"
-description: "QBTC developer APIs: the Bitcoin risk indexer (api.qbtc.net, indexes real Bitcoin) and the QBTC chain REST gateway (current public test network)."
+description: "QBTC developer APIs: the mainnet (qbtc-1) REST and CometBFT RPC endpoints, x/qbtc queries, the proof service, and the Bitcoin risk indexer API."
 ---
 
-QBTC exposes two HTTP surfaces a developer will use:
+QBTC exposes these HTTP surfaces:
 
-* **The Bitcoin risk indexer** (`https://api.qbtc.net`) — indexes the **real Bitcoin UTXO set** (the claimable universe). Its data is valid for mainnet planning today.
-* **The QBTC chain** — standard Cosmos SDK REST/gRPC. The hosted gateway below points at the **current public test network** and will change at mainnet.
+* **The QBTC chain**: standard Cosmos SDK REST at `https://rest.qbtc.net` and CometBFT RPC at `https://rpc.qbtc.net`, both for mainnet (`qbtc-1`).
+* **The proof service**: `https://proof-service.qbtc.net`, which builds claim proofs. The claim app, `https://claim.qbtc.net`, uses it.
+* **The Bitcoin risk indexer**: statistics about the real Bitcoin UTXO set.
 
 <Info>
-**Test network vs. mainnet.** The Bitcoin indexer reflects real Bitcoin and is stable. The **chain** endpoints serve a public test network (chain ID `qbtc`) that has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The host, chain ID, and on-chain state can all change at mainnet. Treat chain endpoints as illustrative, not durable.
+Mainnet is live, and claims are not open yet: a governance vote switches them on. The chain ID, genesis files, proving files and parameter values are on the [Mainnet](/build/mainnet) page.
 </Info>
 
-## Bitcoin risk indexer — `https://api.qbtc.net`
+## QBTC chain access
 
-A FastAPI service that indexes Bitcoin's UTXO set and classifies it by script type and address reuse. The SPA at [indexer.qbtc.net](https://indexer.qbtc.net) is a viewer over this API. The full machine-readable spec is at [`/openapi.json`](https://api.qbtc.net/openapi.json).
+The public endpoints serve mainnet and need no API key:
+
+| Endpoint | Serves |
+|---|---|
+| `https://rest.qbtc.net` | Cosmos SDK REST: every `/cosmos/...` module query and the `/qbtc/v1/...` queries below |
+| `https://rpc.qbtc.net` | CometBFT RPC: `/status`, `/block`, `/genesis`, `/consensus_params` and other standard methods |
+
+For production integrations, **run your own node** once public peers are available, and query its local REST (`:1317`) and gRPC (`:9090`). See [Running a Node](/build/running-a-node). gRPC has no public endpoint.
+
+### Example: chain tip and supply
+
+```bash
+# Latest block (height, time, chain_id)
+curl -s "https://rest.qbtc.net/cosmos/base/tendermint/v1beta1/blocks/latest" \
+  | jq '.block.header | {height, time, chain_id}'
+# → {"height":"…","time":"…","chain_id":"qbtc-1"}
+
+# The same from CometBFT RPC
+curl -s "https://rpc.qbtc.net/status" | jq '.result.sync_info.latest_block_height'
+
+# Total supply (base units; 1 QBTC = 100,000,000)
+curl -s "https://rest.qbtc.net/cosmos/bank/v1beta1/supply" | jq -c '.supply'
+# → [{"denom":"qbtc","amount":"20000000000"}]
+```
+
+### x/qbtc queries
+
+| Path | Returns |
+|---|---|
+| `/qbtc/v1/params` | All `x/qbtc` parameters |
+| `/qbtc/v1/params/{key}` | One parameter |
+| `/qbtc/v1/last_processed_block` | Height of the last Bitcoin block the chain processed |
+| `/qbtc/v1/utxo/{txid}/{vout}` | The claim entry of a Bitcoin output: `amount`, `entitled_amount`, script and block height |
+| `/qbtc/v1/referral/{address}` | Referral statistics of an address |
+| `/qbtc/v1/referral_pool` | Referral pool balance and reward rates |
+
+An output with `entitled_amount` above `0` has not been claimed or reclaimed. To look one up:
+
+```bash
+curl -s "https://rest.qbtc.net/qbtc/v1/utxo/0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098/0" \
+  | jq '.utxo | {amount, entitled_amount, type: .script_pub_key.type}'
+```
+
+### Chain parameters
+
+```bash
+curl -s "https://rest.qbtc.net/qbtc/v1/params" | jq '.params'
+```
+
+The code defaults live in [`constants/constants.go`](https://github.com/qbtc-net/qbtc/blob/main/constants/constants.go). Genesis and governance override some of them on mainnet: see [Mainnet parameters](/build/mainnet#parameters) for the values and what they mean.
+
+### Test network
+
+The public test network (chain ID `qbtc`) uses the same paths under `https://rest.qbtc.net/testnet` and `https://rpc.qbtc.net/testnet`. It can be reset at any time.
+
+## Proof service
+
+`https://proof-service.qbtc.net` builds claim proofs for `qbtc-1` from a BIP-137 signature.
+
+| Path | Use |
+|---|---|
+| `POST /prove` | Build a claim proof, and submit the claim if asked to. The [proof-service README](https://github.com/qbtc-net/qbtc/blob/main/proof-service/README.md) has the request format. |
+| `GET /health` | Service status |
+| `GET /zk/circuit.cs`, `GET /zk/proving.key` | The files to prove on your own machine. See [Proving files](/build/mainnet#proving-files) for their checksums. |
+
+The service receives your signature and can recover your Bitcoin public key from it. To keep both on your machine, [prove it yourself](/build/claim-mechanism#prove-it-yourself).
+
+## Bitcoin risk indexer
+
+A FastAPI service that indexes Bitcoin's UTXO set and classifies it by script type and address reuse. The dashboard at [indexer.qbtc.net](https://indexer.qbtc.net) is a viewer over this API. The source code is in [btc-risk-dashboard](https://github.com/qbtc-net/btc-risk-dashboard).
+
+<Warning>
+**The API has no public qbtc.net address right now.** The earlier address, `api.qbtc.net`, is retired, and `indexer.qbtc.net` serves only the dashboard. The examples below use `$INDEXER`, the address of an instance you run yourself.
+</Warning>
 
 | Endpoint | Params | Returns |
 |---|---|---|
@@ -31,7 +105,7 @@ A FastAPI service that indexes Bitcoin's UTXO set and classifies it by script ty
 ### Example: the vulnerable-set breakdown
 
 ```bash
-curl -s "https://api.qbtc.net/address/stats" \
+curl -s "$INDEXER/address/stats" \
   | jq '.results[] | select(.script_pub_type=="P2PK")'
 ```
 
@@ -50,7 +124,7 @@ curl -s "https://api.qbtc.net/address/stats" \
 ### Example: a UTXO record
 
 ```bash
-curl -s "https://api.qbtc.net/latest/utxos?limit=1" | jq '.results[0]'
+curl -s "$INDEXER/latest/utxos?limit=1" | jq '.results[0]'
 ```
 
 ```json
@@ -73,62 +147,9 @@ curl -s "https://api.qbtc.net/latest/utxos?limit=1" | jq '.results[0]'
 * **`count` is an address/script count, not a UTXO count.** A reused script maps to multiple UTXOs, so the P2PK *UTXO* count is ≥ the reported `count`.
 * **There is no dormant / age-filter endpoint.** The ">17-year exposed-key" selection that feeds a governance reclamation proposal is an off-chain query over `script_pub_type` + `created_block` age, not an API call.
 
-## QBTC chain access
-
-For production integrations, **run your own node** and query its local Cosmos SDK REST (`:1317`) and gRPC (`:9090`) — see [Running a Node](/build/running-a-node). Your node's chain ID is whatever the genesis declares (currently `qbtc`).
-
-For quick reads against the current public test network without standing up a node, a hosted Cosmos REST gateway is available:
-
-```
-https://api.vultisig.com/qbtc-rpc
-```
-
-### Routing: which paths the gateway proxies
-
-The gateway forwards **standard Cosmos SDK module queries under `/cosmos/...`** and the `x/qbtc` params route:
-
-| Request | Result |
-|---|---|
-| `…/qbtc-rpc/cosmos/base/tendermint/v1beta1/blocks/latest` | ✅ works |
-| `…/qbtc-rpc/cosmos/bank/v1beta1/supply` | ✅ works |
-| `…/qbtc-rpc/status`, `/block`, `/abci_info` (CometBFT RPC) | ❌ `Not Implemented` |
-| `…/qbtc-rpc/qbtc/v1/params` (custom `x/qbtc` params) | ✅ works |
-| `…/qbtc-node/cosmos/...` | ❌ `404` |
-
-CometBFT RPC methods are **not** exposed through this gateway. To read them, query your own node directly.
-
-### Example: chain tip and supply
-
-```bash
-# Latest block (height, time, chain_id)
-curl -s "https://api.vultisig.com/qbtc-rpc/cosmos/base/tendermint/v1beta1/blocks/latest" \
-  | jq '.block.header | {height, time, chain_id}'
-# → {"height":"…","time":"…","chain_id":"qbtc"}
-
-# Total supply (base units; 1 QBTC = 100,000,000)
-curl -s "https://api.vultisig.com/qbtc-rpc/cosmos/bank/v1beta1/supply" | jq '.supply'
-# → [{"denom":"qbtc","amount":"…"}]
-```
-
-### Chain parameters
-
-Read the live `x/qbtc` parameters from the gateway:
-
-```bash
-curl -s "https://api.vultisig.com/qbtc-rpc/qbtc/v1/params" | jq '.params'
-```
-
-The defaults live in [`constants/constants.go`](https://github.com/qbtc-net/qbtc/blob/main/constants/constants.go). Values on the current test network:
-
-| Constant | Value | Meaning |
-|---|---|---|
-| `EmissionCurve` | `5` | Divisor in the per-block Reserve release. See [Tokenomics](/research/tokenomics). |
-| `BlocksPerYear` | `5,256,000` | `10 × 60 × 24 × 365` (10 blocks/min). |
-| `MinUtxoConfirmationBlocks` | `144` | Bitcoin confirmations (~1 day) before a UTXO is claimable. |
-| `ClaimWithProofDisabled` | `0` | Claim kill-switch (0 = claims enabled). |
-
 ## See also
 
+* [Mainnet (qbtc-1)](/build/mainnet), endpoints, files and parameters.
 * [Architecture](/build/architecture), how the chain and indexer fit together.
 * [Claim Mechanism](/build/claim-mechanism), the claim message and proof flow.
 * [Running a Node](/build/running-a-node), to expose your own REST/gRPC.

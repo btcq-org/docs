@@ -2,7 +2,7 @@
 
 Source for [docs.qbtc.net](https://docs.qbtc.net) — the QBTC project documentation.
 
-QBTC is a separate chain for Bitcoin holders. Holders of P2PKH and P2WPKH outputs claim QBTC 1:1 with a zero-knowledge proof. Validators sign with ML-DSA (NIST FIPS 204). A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for Q4 2026.
+QBTC is a separate chain for Bitcoin holders. Holders of P2PKH and P2WPKH outputs claim QBTC 1:1 with a zero-knowledge proof. Validators sign with ML-DSA (NIST FIPS 204). Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on.
 
 ## Stack
 

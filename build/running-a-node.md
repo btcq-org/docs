@@ -1,64 +1,75 @@
 ---
 title: "Running a Node"
-description: "Run a QBTC node and create a validator: install qbtcd, configure the built-in Bitcoin reader, the create-validator flow (ML-DSA-65 keys, self-bond), upgrading (minor swap vs Cosmovisor), and validator placement for large ML-DSA blocks."
+description: "Run a QBTC mainnet (qbtc-1) node: build qbtcd from source, download the genesis files, configure the built-in Bitcoin reader, the create-validator flow, upgrades, and validator placement for large ML-DSA blocks."
 ---
 
-<Info>
-**Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/qbtc-net/qbtc) for the latest values.
-</Info>
-
 <Warning>
-**Launch build.** This page describes the launch build: ML-DSA-65 keys, and a Bitcoin reader built into `qbtcd`. The current test network runs an earlier build, and until the relaunch the install script installs that earlier build.
+**Public peers are not published yet.** Mainnet (`qbtc-1`) is live, but a node outside the current set has no peer to sync from today. You can build `qbtcd`, prepare the node and check the genesis files now. To read chain data, use the [public endpoints](/build/mainnet#public-endpoints). Peer addresses will be added to this page when they are published.
 </Warning>
 
-A QBTC node is one process, **`qbtcd`**: the chain daemon (Cosmos SDK with the ML-DSA CometBFT fork).
+This page covers mainnet. The chain ID, endpoints, files and parameters are on the [Mainnet](/build/mainnet) page.
+
+A QBTC node is one process, **`qbtcd`**: the chain daemon (Cosmos SDK v0.55 and CometBFT v0.40 with ML-DSA-65 keys).
 
 Validators also need a **Bitcoin full node** (Bitcoin Core with RPC enabled). The Bitcoin reader inside `qbtcd` reads new Bitcoin blocks from it, and the validator attests those blocks in its consensus votes. The Bitcoin node can run on the same machine or a separate one. See [Architecture](/build/architecture) for how the parts fit together.
 
 ## Prerequisites
 
-* A Linux host (the installer targets `linux-amd64` release binaries and `systemd`).
-* `curl`, `tar`, `sudo`, `sha256sum`, and `systemctl` available on the host.
+* A Linux host with `git`, `curl`, `jq`, and `make`.
+* **Go 1.26.8 or later** and a C compiler.
+* Disk space for the UTXO snapshot: `genesis.bin` is 32.5 GB, and the node writes a second copy of the same size, split into chunks, when it first starts.
 * Validators only: a reachable Bitcoin Core node with RPC enabled (host, port, RPC username, and password).
-* For building from source instead of using release binaries: **Go 1.26+** and **Make**.
 
-## Quick install (recommended)
+## Build qbtcd
 
-The chain repo ships an install script that downloads the `qbtcd` binary to `/usr/local/bin`, optionally sets up Cosmovisor for upgrade management, initializes the node home directory, downloads the genesis file, and installs a `systemd` service.
-
-```bash
-curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash
-```
-
-To pin a specific version (recommended for reproducibility — check the [releases page](https://github.com/qbtc-net/qbtc/releases) for the current version):
+There are no release binaries for mainnet yet, and the repository's `scripts/install.sh` does not work until there are. Build from the commit that mainnet runs:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash -s -- -v <version>
+git clone https://github.com/qbtc-net/qbtc.git
+cd qbtc
+git checkout 822943aae48debbdf12ec95dd26ab03f6daaf00c
+make build
+sudo install -m 755 build/qbtcd /usr/local/bin/qbtcd
 ```
 
-or via environment variable:
+`make build` produces `qbtcd` and `utxo-indexer` (builds the bootstrap UTXO seed) in `./build/`. Two more targets build the proving tools:
+
+* `make build-prover` builds `zkprover`, the local ZK proof CLI.
+* `make build-proof-service` builds `proof-service`, the HTTP prover.
+
+Both need the [proving files for `qbtc-1`](/build/mainnet#proving-files).
+
+## Initialize the node
 
 ```bash
-QBTC_VERSION=<version> bash -c "$(curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh)"
+qbtcd init my-node --chain-id qbtc-1
+qbtcd config set client chain-id qbtc-1
 ```
 
-<Tip>
-Piping a remote script straight into `bash` runs unreviewed code as your user. If you prefer to inspect it first:
+This creates the node home, `~/.qbtc`, with an ML-DSA-65 consensus key.
+
+## Download the genesis files
+
+Replace the generated genesis with the mainnet one and validate it:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh -o qbtc-install.sh
-less qbtc-install.sh
-bash qbtc-install.sh
+curl -fsS https://rpc.qbtc.net/genesis | jq '.result.genesis' > ~/.qbtc/config/genesis.json
+jq -r '.chain_id, .genesis_time' ~/.qbtc/config/genesis.json
+# → qbtc-1
+# → 2026-12-24T09:16:53Z
+qbtcd genesis validate
 ```
-</Tip>
 
-### What the installer creates
+Then download the UTXO snapshot (32.5 GB) as `genesis.bin`:
 
-| Path | Contents |
-|---|---|
-| `/usr/local/bin/qbtcd` | The chain binary. |
-| `$HOME/.qbtc` | Chain daemon home (config, data, genesis). |
-| `systemd` unit `qbtcd` | Service definition (auto-restart, raised file-descriptor limit). |
+```bash
+curl -f -C - -o ~/.qbtc/config/genesis.bin \
+  https://sgp1.vultrobjects.com/genesis/genesis-980433.bin
+```
+
+The genesis file holds the SHA-256 of each chunk of `genesis.bin`. On its first start the node splits the file, checks every chunk, and refuses to start if one does not match. It then loads one chunk per block.
+
+You can delete `~/.qbtc/config/genesis.bin` and `~/.qbtc/utxo_chunks/` after the node has logged `loaded genesis UTXO chunk` for the last chunk and has committed a later block.
 
 ## Configure the Bitcoin reader (validators)
 
@@ -88,8 +99,27 @@ The reader fetches each block from your Bitcoin node, checks its hash and merkle
 
 ## Start the node
 
+Once you have a peer, set `persistent_peers` in the `[p2p]` section of `~/.qbtc/config/config.toml`. Then create a `systemd` service:
+
 ```bash
-sudo systemctl start qbtcd
+sudo tee /etc/systemd/system/qbtcd.service > /dev/null <<EOF
+[Unit]
+Description=QBTC Daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$USER
+ExecStart=/usr/local/bin/qbtcd start --home $HOME/.qbtc
+Restart=always
+RestartSec=10
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now qbtcd
 ```
 
 Check status and follow logs:
@@ -99,91 +129,44 @@ sudo systemctl status qbtcd
 sudo journalctl -u qbtcd -f
 ```
 
-To start automatically on boot:
-
-```bash
-sudo systemctl enable qbtcd
-```
-
 ## Ports
 
 | Port | Process | Purpose |
 |---|---|---|
 | `26656` | `qbtcd` | CometBFT P2P. |
 | `26657` | `qbtcd` | CometBFT RPC. |
+| `1317` | `qbtcd` | Cosmos REST, if enabled in `app.toml`. |
 | `9090` | `qbtcd` | Cosmos gRPC. |
 | `8332` | Bitcoin node | Bitcoin RPC (the `qbtcd` Bitcoin reader reads from here). |
 
-Open `26656` to peers so your node can sync. Keep `26657`, `9090`, and the Bitcoin RPC port firewalled to localhost or trusted hosts.
+Open `26656` to peers so your node can sync. Keep `26657`, `1317`, `9090`, and the Bitcoin RPC port firewalled to localhost or trusted hosts.
 
 ## State sync (fast bootstrap)
 
-Syncing a QBTC node from genesis can take a long time — blocks contain ML-DSA signatures and Bitcoin block data, so the chain grows quickly. CometBFT **state sync** lets a new node download a recent state snapshot from peers and skip replaying history, reducing bootstrap time from hours to minutes.
+CometBFT **state sync** lets a new node download a recent state snapshot from peers and skip replaying history. It is not available on mainnet yet: it needs peers that serve snapshots, and at least two RPC servers run by different operators to check the trust hash against. Today there is one public RPC server, `https://rpc.qbtc.net`.
 
-### Configure state sync
+When it is available, set these values in the `[statesync]` section of `~/.qbtc/config/config.toml`. Take the trust height and hash from the [explorer's state sync page](https://explorer.qbtc.net/qbtc/statesync) and check that every RPC server reports the same hash:
 
-1. **Get the current trust height and trust hash.** The [QBTC explorer statesync page](https://explorer.qbtc.net/qbtc/statesync) always shows fresh values. Copy them from there — they change as the chain advances and the values below will be stale by the time you read this.
+```toml
+[statesync]
+enable = true
+rpc_servers = "https://<rpc-1>,https://<rpc-2>"
+trust_height = <height>
+trust_hash = "<hash>"
+trust_period = "168h0m0s"
+```
 
-2. **Edit `~/.qbtc/config/config.toml`** — find the `[state-sync]` section and fill in the values from the explorer:
+State sync runs only on a node without local state. `qbtcd comet unsafe-reset-all` removes the data of a node that has already started.
 
-   ```toml
-   [state-sync]
-   enable = true
-   rpc_servers = "https://api.vultisig.com/qbtc-node"
-   trust_height = 187000
-   trust_hash = "7015658B389218B808D6DCCED74CDFED78A4E2D8686575723F1B6CCFB92D2741"
-   trust_period = "168h"
-   ```
-
-   The height and hash above are illustrative — always use the current values from the explorer.
-
-3. **Enable snapshots in `~/.qbtc/config/app.toml`** so your node can also serve state sync to others:
-
-   ```toml
-   # snapshot-interval must be a multiple of pruning-keep-every
-   snapshot-interval = 1000
-   # each snapshot is ~500 MiB; 2 is enough for most operators
-   snapshot-keep-recent = 2
-   ```
-
-4. **Reset chain data** if the node has already started syncing from genesis:
-
-   ```bash
-   qbtcd unsafe-reset-all
-   # or, if that subcommand is not found on your build:
-   qbtcd tendermint unsafe-reset-all
-   ```
-
-5. **Start the node** and watch for state sync to kick in:
-
-   ```bash
-   sudo systemctl start qbtcd
-   sudo journalctl -u qbtcd -f
-   # look for: "Discovered new snapshot" and "Restored state sync snapshot"
-   ```
+To serve snapshots to others, set `snapshot-interval` in the `[state-sync]` section of `~/.qbtc/config/app.toml` (for example `1000`; `0` turns it off).
 
 <Warning>
-State sync skips verifying the full block history — you are trusting that the snapshot is correct. Always use a trust height and hash from the official explorer or a validator you know personally. Do not copy values from anonymous posts.
+State sync skips verifying the full block history. You trust that the snapshot is correct. Take the trust height and hash from the official explorer or a validator you know personally, not from anonymous posts.
 </Warning>
 
-## Building from source
+## Local devnet
 
-If you would rather build the binaries yourself:
-
-```bash
-git clone https://github.com/qbtc-net/qbtc.git
-cd qbtc
-make build
-```
-
-`make build` produces the chain binaries into `./build/`: `qbtcd`, `zkprover` (the local ZK proof CLI — see [Architecture](/build/architecture)), `proof-service` (the optional hosted PLONK prover), and `utxo-indexer` (builds the bootstrap UTXO seed). Run the test suite with:
-
-```bash
-make test
-go test -tags=testing ./x/qbtc/zk/...
-```
-
-For a throwaway local devnet, the repo includes a helper:
+The chain repository has a helper that starts a throwaway local chain:
 
 ```bash
 ./scripts/start-node.sh
@@ -191,7 +174,7 @@ For a throwaway local devnet, the repo includes a helper:
 
 ## Keeping your node updated
 
-New `qbtcd` releases are published on the [releases page](https://github.com/qbtc-net/qbtc/releases). There are two kinds of update, and they are handled differently.
+New versions are announced in the [chain repository](https://github.com/qbtc-net/qbtc). There are two kinds of update, and they are handled differently.
 
 <Warning>
 Stay current. When the team schedules an on-chain upgrade, a node still running the old binary can halt or fall out of consensus at the upgrade height. Running behind also means missing blocks and risking downtime jailing if you validate.
@@ -199,7 +182,7 @@ Stay current. When the team schedules an on-chain upgrade, a node still running 
 
 ### Minor / patch releases (no consensus break)
 
-For a routine version bump, you **replace the binaries directly** — no governance proposal. The `qbtcd` binary lives in two places, and both must be updated so it does not matter whether `systemd` launches the daemon directly or through Cosmovisor:
+For a routine version bump, you **replace the binaries directly** — no governance proposal. If you run `qbtcd` under Cosmovisor, the binary lives in two places, and both must be updated:
 
 1. `/usr/local/bin/qbtcd`
 2. `~/.qbtc/cosmovisor/current/bin/qbtcd`
@@ -208,7 +191,8 @@ For a routine version bump, you **replace the binaries directly** — no governa
 # stop the service
 sudo systemctl stop qbtcd
 
-# download the release binary (or build it), then replace both copies
+# build or download the new binary, then replace both copies
+# (skip the second one if you do not use Cosmovisor)
 sudo install -m 755 qbtcd  /usr/local/bin/qbtcd
 sudo install -m 755 qbtcd  ~/.qbtc/cosmovisor/current/bin/qbtcd
 
@@ -219,7 +203,7 @@ qbtcd version    # confirm the new version
 
 ### Major / consensus-breaking upgrades (governance)
 
-Consensus-breaking upgrades ship through an on-chain **software-upgrade proposal** and are applied by **Cosmovisor** at the scheduled block height. Because the installer sets `DAEMON_ALLOW_DOWNLOAD_BINARIES=false`, Cosmovisor will not fetch the binary for you — stage it ahead of the upgrade height:
+Consensus-breaking upgrades ship through an on-chain **software-upgrade proposal** and are applied at the scheduled block height. **Cosmovisor** can switch the binary for you. Run it with `DAEMON_NAME=qbtcd`, `DAEMON_HOME=$HOME/.qbtc` and `DAEMON_ALLOW_DOWNLOAD_BINARIES=false`, and stage the new binary ahead of the upgrade height:
 
 ```bash
 # <upgrade-name> is the name in the passed proposal
@@ -231,19 +215,25 @@ At the upgrade height Cosmovisor stops the old binary, switches the `current` sy
 
 ## Chain ID for transactions
 
-The live test network reports its chain ID as **`qbtc`** (confirmed from `…/cosmos/base/tendermint/v1beta1/blocks/latest`). The installer's client config currently sets a different value, so if you sign and broadcast transactions, pass the chain ID explicitly to avoid a signature-mismatch error:
+The mainnet chain ID is **`qbtc-1`**. The test network uses `qbtc`. A transaction signed for one is not valid on the other. Pass the chain ID explicitly if your client config does not set it:
 
 ```bash
-qbtcd tx ... --chain-id qbtc
+qbtcd tx ... --chain-id qbtc-1
 ```
-
-Always confirm the current chain ID from a live block before broadcasting — it changes at mainnet relaunch.
 
 ## Querying without your own node
 
-To read chain state without running a full node, use the public Cosmos REST gateway documented in the [API Reference](/build/api-reference#qbtc-chain-access). It proxies the standard `/cosmos/...` module queries and the `x/qbtc` params route. CometBFT RPC is not exposed.
+To read chain state without running a full node, use the public REST and RPC endpoints in the [API Reference](/build/api-reference#qbtc-chain-access). `qbtcd` can use the RPC endpoint too:
+
+```bash
+qbtcd query staking validators --node https://rpc.qbtc.net:443
+```
 
 ## Becoming a validator
+
+<Warning>
+**New validators cannot join yet.** A validator needs QBTC to self-bond. Claims are not open, and the whole supply (200 QBTC) belongs to the four genesis validators. Public peers are not published either. The steps below describe the flow for when both are available.
+</Warning>
 
 Validator creation is the **standard Cosmos SDK `x/staking` flow** (`qbtcd tx staking create-validator`), with three QBTC-specific differences:
 
@@ -252,12 +242,12 @@ Validator creation is the **standard Cosmos SDK `x/staking` flow** (`qbtcd tx st
 3. **A validator must also run the Bitcoin reader.** Validators attest Bitcoin blocks in their consensus votes (vote extensions). A Bitcoin block enters QBTC state only when validators with more than 2/3 of voting power attest it. Enable the reader before you bond (see [Configure the Bitcoin reader](#configure-the-bitcoin-reader-validators)).
 
 <Warning>
-**You do not send tokens to anyone to create a validator.** `create-validator` bonds QBTC **from your own validator account** — it moves your own balance from liquid to bonded (self-delegation). There is no deposit address to pay into. To fund your account on the current test network (which has no public faucet), generate your validator account first and ask the team for test-network QBTC to **your** `qbtc1…` address (via [Discord](https://discord.gg/anMfAjtCPZ)).
+**You do not send tokens to anyone to create a validator.** `create-validator` bonds QBTC **from your own validator account**: it moves your own balance from liquid to bonded (self-delegation). There is no deposit address to pay into.
 </Warning>
 
-### Network parameters (current test network)
+### Network parameters
 
-Verified live; all change at mainnet relaunch.
+Mainnet values, read on January 1, 2027. Governance can change them.
 
 | Parameter | Value |
 |---|---|
@@ -265,8 +255,8 @@ Verified live; all change at mainnet relaunch.
 | Unbonding period | 21 days (`1814400s`) |
 | Max validators | 100 |
 | Minimum self-delegation | operator-set, can be as low as `1` base unit |
-| Inflation | none (no mint module) — rewards come from fees and Reserve emission |
-| Downtime slashing | 1% + jail if you sign < 50% of the last 100 blocks; 10-minute jail |
+| Inflation | none (no mint module) — rewards come from fees and Reserve emission (emission is switched off today) |
+| Downtime slashing | 1% + jail if you sign < 50% of the last 10,000 blocks; 10-minute jail |
 | Double-sign slashing | 5% + permanent tombstone |
 
 <Warning>
@@ -288,7 +278,7 @@ Verified live; all change at mainnet relaunch.
    The HD derivation path for QBTC accounts is `m/44'/118'/0'/0/0`. QBTC derives a 32-byte seed on that path from your BIP-39 mnemonic and uses it to generate the ML-DSA-65 key. The same mnemonic therefore gives a different address on QBTC than on a secp256k1 Cosmos chain. `qbtcd keys add` handles this automatically.
    </Tip>
 
-3. **Fund the account.** On the test network, send your `qbtc1…` address to the team and they fund it. Confirm the balance:
+3. **Fund the account** with your own QBTC, for example by claiming to this address once claims are open. Confirm the balance:
 
    ```bash
    qbtcd query bank balances "$(qbtcd keys show my-validator -a)"
@@ -322,7 +312,7 @@ Verified live; all change at mainnet relaunch.
    ```bash
    qbtcd tx staking create-validator validator.json \
      --from my-validator \
-     --chain-id qbtc \
+     --chain-id qbtc-1 \
      --gas auto --gas-adjustment 1.3
    ```
 
@@ -332,17 +322,17 @@ Verified live; all change at mainnet relaunch.
    qbtcd query staking validator "$(qbtcd keys show my-validator --bech val -a)"
    ```
 
-   or via the public gateway: `…/qbtc-rpc/cosmos/staking/v1beta1/validators`.
+   or through the public REST endpoint: `https://rest.qbtc.net/cosmos/staking/v1beta1/validators`.
 
 ### Placement and latency
 
 QBTC blocks are **large**, and this makes network latency a real operational consideration. ML-DSA-65 consensus signatures are about 3.3 KB each (versus 64 bytes for Ed25519), and when a Bitcoin block is ingested it is shipped into a QBTC block that can be very large. A validator that is network-distant from the rest of the active set may not receive and precommit these large blocks within the consensus timeouts — so it **misses precommits and is jailed for downtime**, even while it keeps up fine on small blocks.
 
-This has been observed in practice: a validator with roughly **225 ms RTT** to the majority of voting power consistently missed precommits on large blocks and was jailed, while its small-block participation was unaffected. ML-DSA block sizes magnify latency problems that would be invisible on a standard Cosmos chain.
+This was observed on an earlier test network: a validator with roughly **225 ms RTT** to the majority of voting power consistently missed precommits on large blocks and was jailed, while its small-block participation was unaffected. ML-DSA block sizes magnify latency problems that would be invisible on a standard Cosmos chain.
 
 When choosing where to run your validator, the factors to weigh are:
 
-* **RTT to the current active set.** Query `qbtcd query staking validators` (or the [chain gateway](/build/api-reference#qbtc-chain-access)) to see which validators are active, find where they are hosted, and measure round-trip latency from your intended machine before committing to a region. A few hundred milliseconds is enough to miss large blocks during Bitcoin ingestion events.
+* **RTT to the current active set.** Query `qbtcd query staking validators` (or the [public REST endpoint](/build/api-reference#qbtc-chain-access)) to see which validators are active, find where they are hosted, and measure round-trip latency from your intended machine before committing to a region. A few hundred milliseconds is enough to miss large blocks during Bitcoin ingestion events.
 * **Active set distribution changes over time.** As more validators join, the geographic concentration of voting power may shift. A region that gives low latency today might become higher-latency relative to a future set.
 * **Network decentralisation.** A geographically distributed active set is more resilient — geographic diversity has value for the network as a whole, even if it means some individual validators accept higher latency variance.
 
@@ -360,6 +350,7 @@ The exact subcommand names and flags above follow Cosmos SDK v0.55. If anything 
 
 ## See also
 
+* [Mainnet (qbtc-1)](/build/mainnet), endpoints, files and parameters.
 * [Architecture](/build/architecture), how `qbtcd`, its Bitcoin reader, and the Bitcoin node fit together.
 * [Consensus & Validators](/build/consensus), validator economics and emission.
-* [Chain repository](https://github.com/qbtc-net/qbtc), source of truth for versions and endpoints.
+* [Chain repository](https://github.com/qbtc-net/qbtc), source of truth for the code.
