@@ -75,6 +75,7 @@
           {
             "group": "Operate",
             "pages": [
+              "build/mainnet",
               "build/running-a-node",
               "build/api-reference"
             ]
@@ -184,6 +185,7 @@
         "items": [
           { "label": "Architecture", "href": "/build/architecture" },
           { "label": "Claim mechanism", "href": "/build/claim-mechanism" },
+          { "label": "Mainnet (qbtc-1)", "href": "/build/mainnet" },
           { "label": "Running a node", "href": "/build/running-a-node" }
         ]
       },

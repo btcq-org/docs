@@ -1,9 +1,9 @@
 ---
 title: "Architecture"
-description: "QBTC architecture: Cosmos SDK chain with forked ML-DSA CometBFT consensus, Bitcoin blocks attested in validator vote extensions, and an on-chain UTXO mirror."
+description: "QBTC architecture: Cosmos SDK chain with ML-DSA-65 CometBFT consensus, Bitcoin blocks attested in validator vote extensions, and an on-chain UTXO mirror."
 ---
 
-QBTC is a Cosmos SDK application chain that runs on a forked CometBFT consensus engine using post-quantum signatures. It maintains a mirror of the Bitcoin UTXO set inside its own state and accepts zero-knowledge proofs of BTC ownership as claims against that mirror.
+QBTC is a Cosmos SDK application chain that runs on the CometBFT consensus engine with post-quantum signatures. It maintains a mirror of the Bitcoin UTXO set inside its own state and accepts zero-knowledge proofs of BTC ownership as claims against that mirror.
 
 For deeper specifications, see the [Protocol Specification](/research/protocol-spec).
 
@@ -16,7 +16,7 @@ flowchart TD
     subgraph QBTCD["qbtcd (chain daemon)"]
         direction LR
         CMT["<b>CometBFT (PQ)</b><br/>ML-DSA-65 consensus<br/>vote extensions"]
-        SDK["<b>Cosmos SDK core</b><br/>auth, bank, stake,<br/>gov, IBC, wasm"]
+        SDK["<b>Cosmos SDK core</b><br/>auth, bank, stake,<br/>gov, upgrade"]
         XQ["<b>x/qbtc</b><br/>Bitcoin reader<br/>UTXO mirror<br/>claims, ZK verifier"]
     end
     PS["<b>proof-service</b><br/>PLONK prover (HTTP)"]
@@ -30,7 +30,7 @@ flowchart TD
 
 ### 1. The chain daemon (`qbtcd`)
 
-`qbtcd` is a Cosmos SDK v0.55 application binary. It registers the standard SDK modules (`auth`, `bank`, `staking`, `slashing`, `distribution`, `gov`, `upgrade`, `evidence`, `feegrant`, `authz`, `consensus`, `params`, `epochs`, `group`, IBC v10, ICS-27 interchain accounts, IBC transfer, CosmWasm, and `tokenfactory`) and adds one custom module: **`x/qbtc`**.
+`qbtcd` is a Cosmos SDK v0.55 application binary. It registers the standard SDK modules (`auth`, `bank`, `staking`, `slashing`, `distribution`, `gov`, `upgrade`, `evidence`, `feegrant`, `authz`, `consensus`, and `epochs`) and adds one custom module: **`x/qbtc`**. IBC, CosmWasm and `tokenfactory` are not enabled. They are planned for a later governance software upgrade.
 
 Notable chain parameters:
 
@@ -38,11 +38,11 @@ Notable chain parameters:
 * **Default bond denom:** `qbtc`.
 * **Coin type:** 118 (standard Cosmos).
 
-### 2. The post-quantum consensus engine (CometBFT, forked)
+### 2. The post-quantum consensus engine (CometBFT)
 
-QBTC depends on a fork of CometBFT that introduces a new `crypto/mldsa` package and routes consensus signing through ML-DSA (CRYSTALS-Dilithium / FIPS 204) instead of Ed25519.
+QBTC uses upstream CometBFT v0.40.0 and its `crypto/mldsa65` package. Consensus signing uses ML-DSA (CRYSTALS-Dilithium / FIPS 204) instead of Ed25519.
 
-Every validator's consensus key is an ML-DSA key, every vote is signed with ML-DSA, every block-commit signature is ML-DSA. No wrapper or sidecar layer. The fork is maintained at `github.com/qbtc-net/cometbft`.
+Every validator's consensus key is an ML-DSA key, every vote is signed with ML-DSA, every block-commit signature is ML-DSA. No wrapper or sidecar layer.
 
 QBTC uses the ML-DSA-65 parameter set. ML-DSA-65 signatures are larger than Ed25519 (3309 bytes vs. 64 bytes per FIPS 204), which affects block size and bandwidth. The trade-off is intentional: the consensus path has no ECDSA or Ed25519 dependency. Accounts use ML-DSA-65 as well. The chain rejects all other account key types, including secp256k1, ed25519 and multisig.
 
@@ -60,7 +60,7 @@ The single custom module handles everything QBTC-specific:
 | `zk/` | PLONK circuits and the on-chain verifier for claim proofs |
 | `btcreader/` | The Bitcoin reader: fetches and checks blocks from the validator's own Bitcoin node and caches them for vote extensions |
 
-The module's surface area is intentionally small. Standard SDK modules handle staking, governance, fees, and IBC. The custom module is the part that has to be QBTC-specific.
+The module's surface area is intentionally small. Standard SDK modules handle staking, governance, and fees. The custom module is the part that has to be QBTC-specific.
 
 ### 4. Bitcoin block ingestion (vote extensions)
 

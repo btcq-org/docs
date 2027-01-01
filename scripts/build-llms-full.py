@@ -29,6 +29,7 @@ ORDER = [
     ("build/quantum-resistance.md",        "Quantum Resistance (ML-DSA)"),
     ("build/consensus.md",                 "Consensus & Validators"),
     ("build/claim-mechanism.md",           "Claim Mechanism"),
+    ("build/mainnet.md",                   "Mainnet (qbtc-1)"),
     ("build/running-a-node.md",            "Running a Node"),
     ("build/api-reference.md",             "API Reference"),
     ("research/overview.md",               "Research Overview"),
@@ -43,7 +44,7 @@ ORDER = [
 
 PREAMBLE = """# QBTC — Full Documentation
 
-> The first quantum-resistant Bitcoin chain. Every Bitcoin holder gets a 1:1 entitlement claimable by zero-knowledge proof. Consensus signed by NIST FIPS 204 (ML-DSA). Pre-mainnet, mainnet planned for right after the security audit closes.
+> The first quantum-resistant Bitcoin chain. Every Bitcoin holder gets a 1:1 entitlement claimable by zero-knowledge proof. Consensus signed by NIST FIPS 204 (ML-DSA). Mainnet (qbtc-1) live since December 24, 2026; claims are not open yet, until a governance vote switches them on.
 
 This file concatenates all QBTC documentation pages in curated reading order for LLM ingestion. Sources are at https://docs.qbtc.net and https://github.com/qbtc-net/docs.
 

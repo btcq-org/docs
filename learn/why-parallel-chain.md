@@ -50,7 +50,7 @@ Wrapping BTC as a token on another chain (Ethereum, a Cosmos chain, etc.) inheri
 
 ## What QBTC does instead: mirror, then claim
 
-QBTC executes the **Hard Fork now**, on a separate ledger. From genesis, QBTC uses ML-DSA signatures at the consensus layer. Every Bitcoin UTXO has a 1:1 entitlement in QBTC's mirror. The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+QBTC executes the **Hard Fork now**, on a separate ledger. From genesis, QBTC uses ML-DSA signatures at the consensus layer. Every Bitcoin UTXO has a 1:1 entitlement in QBTC's mirror. The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim.
 
 * The mirror tracks Bitcoin's UTXO set continuously. Every live BTC UTXO has a corresponding QBTC entitlement of equal size.
 * The mirror updates with every new Bitcoin block. New UTXOs add new entitlements. Spent UTXOs are reconciled. Whoever currently controls a Bitcoin UTXO controls the corresponding QBTC entitlement.

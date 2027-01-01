@@ -11,7 +11,7 @@ The chain's consensus signing path uses **ML-DSA** (Module-Lattice-Based Digital
 
 Every validator's consensus key is an ML-DSA key. Every consensus vote, every block-commit signature, every gossip message is signed with ML-DSA. There is no ECDSA or Ed25519 dependency anywhere in the consensus path.
 
-Implemented via a fork of CometBFT at `github.com/qbtc-net/cometbft`, which adds a `crypto/mldsa` package and routes signing through it.
+Implemented with upstream CometBFT v0.40.0 and its `crypto/mldsa65` package. The chain's consensus parameters allow `ml_dsa_65` as the only validator key type.
 
 If validators signed with Ed25519, a quantum-capable adversary could forge a validator signature and rewrite chain history. ML-DSA is lattice-based and is believed secure against known classical and quantum attacks. QBTC uses the ML-DSA-65 parameter set (NIST security category 3).
 
@@ -33,13 +33,14 @@ A claim carries a zero-knowledge proof of control of a Bitcoin address. The Bitc
 The proof system is **PLONK**, a SNARK-style construction. The circuit verifies:
 
 * A valid ECDSA signature by a Bitcoin key.
-* That the corresponding public key hashes (via Hash160) to a specific Bitcoin address.
-* Binding to a specific destination QBTC address (so a proof can't be replayed against a different destination).
+* That the SHA-256 of the corresponding public key matches a public input. The chain then checks that its RIPEMD-160 is the hash in the claimed Bitcoin address.
 
-Public inputs (revealed on-chain):
+The signature is over a claim message that names the chain ID, the Bitcoin address, the destination QBTC address and an optional referrer. So a proof can't be replayed on another chain or against another destination.
 
-* Hash160 of the Bitcoin address.
-* Destination QBTC address.
+Public inputs:
+
+* The digest of the claim message. The chain rebuilds it from the claim, so the proof fails if any field differs.
+* The SHA-256 of the compressed Bitcoin public key.
 
 Hidden inputs (not published on chain):
 
@@ -59,6 +60,6 @@ Accounts use ML-DSA-65 too. Every account, including the validator operator acco
 ## References
 
 * NIST FIPS 204: ML-DSA specification.
-* `github.com/qbtc-net/cometbft`: the forked CometBFT.
+* `github.com/cometbft/cometbft` v0.40.0: the consensus engine.
 * `x/qbtc/zk/`: PLONK circuits and on-chain verifier in the chain code.
 * [Protocol Specification §1, §2.3](/research/protocol-spec).

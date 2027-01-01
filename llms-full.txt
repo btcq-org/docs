@@ -1,6 +1,6 @@
 # QBTC — Full Documentation
 
-> The first quantum-resistant Bitcoin chain. Every Bitcoin holder gets a 1:1 entitlement claimable by zero-knowledge proof. Consensus signed by NIST FIPS 204 (ML-DSA). Pre-mainnet, mainnet planned for right after the security audit closes.
+> The first quantum-resistant Bitcoin chain. Every Bitcoin holder gets a 1:1 entitlement claimable by zero-knowledge proof. Consensus signed by NIST FIPS 204 (ML-DSA). Mainnet (qbtc-1) live since December 24, 2026; claims are not open yet, until a governance vote switches them on.
 
 This file concatenates all QBTC documentation pages in curated reading order for LLM ingestion. Sources are at https://docs.qbtc.net and https://github.com/qbtc-net/docs.
 
@@ -10,13 +10,13 @@ This file concatenates all QBTC documentation pages in curated reading order for
 
 Source: https://docs.qbtc.net/index
 
-**If you control Bitcoin in an eligible output, you can claim an equal amount of QBTC. QBTC is a separate chain secured by post-quantum signatures.**
+**Once governance opens claims, whoever controls Bitcoin in an eligible output can claim an equal amount of QBTC. QBTC is a separate chain secured by post-quantum signatures.**
 
 A large quantum computer could break Bitcoin's signatures. QBTC is a separate chain whose validators sign with ML-DSA, a NIST post-quantum signature scheme. The chain tracks the Bitcoin UTXO set. Eligibility is live: whoever controls an eligible unspent output at the time of the claim can claim it. Your Bitcoin stays on Bitcoin.
 
-The self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+The self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim.
 
-**Note:** **Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. See the [Roadmap](/learn/roadmap).
+**Note:** **Mainnet is live. Claims come next.** Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. See [Mainnet](/build/mainnet) for the network details and the [Roadmap](/learn/roadmap) for status.
 
 ## Choose your path
 
@@ -47,6 +47,8 @@ Source: https://docs.qbtc.net/learn/what-is-qbtc
 
 QBTC is a new blockchain that mirrors Bitcoin. A Bitcoin holder claims an equal amount of QBTC by proving they control their Bitcoin address. The claim does not publish the public key on chain. The self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) addresses today.
 
+Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on.
+
 ## In plain English
 
 A few terms you'll see repeatedly. Read these once and the rest of the docs become much easier.
@@ -58,11 +60,11 @@ A few terms you'll see repeatedly. Read these once and the rest of the docs beco
 
 ## What QBTC does
 
-QBTC is a standalone blockchain that keeps a continuous **mirror** of Bitcoin's UTXO set inside its own state. Every Bitcoin UTXO has a 1:1 QBTC entitlement in that mirror. The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+QBTC is a standalone blockchain that keeps a continuous **mirror** of Bitcoin's UTXO set inside its own state. Every Bitcoin UTXO has a 1:1 QBTC entitlement in that mirror. The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim.
 
 To convert a claim into spendable QBTC:
 
-1. You open a wallet that supports QBTC claims.
+1. You open the [claim app](/learn/for-btc-holders#the-claim-app) or a wallet that supports QBTC claims.
 2. The wallet signs a digest with your Bitcoin key and sends the signature to a proving service.
 3. The service builds a ZK proof that says, in effect, *"The holder controls the private key for this Bitcoin address and wants the claim delivered to this QBTC address."* The service broadcasts the claim.
 4. The chain verifies the proof, marks the claim as exhausted, and credits the QBTC to your destination address.
@@ -75,7 +77,7 @@ Your Bitcoin never moves. Your public key never goes on chain.
 
 Every block on QBTC is signed using **ML-DSA**, a lattice-based signature scheme standardized by NIST as FIPS 204. ML-DSA is believed secure against known quantum attacks, so a quantum computer should not let an adversary forge a QBTC validator signature or rewrite QBTC's history.
 
-The chain is built on a fork of CometBFT that uses ML-DSA throughout the consensus pipeline.
+The chain runs on CometBFT v0.40 with ML-DSA-65 validator keys, and accepts no other key type.
 
 ### 2. Claims use zero-knowledge proofs
 
@@ -93,9 +95,9 @@ Once a Bitcoin public key has been broadcast (during a normal Bitcoin spend), a 
 
 ## What QBTC is, technically
 
-* A **Cosmos SDK** application chain with its own validator set, staking, governance, and IBC support.
+* A **Cosmos SDK** application chain with its own validator set, staking and governance. IBC is not enabled at launch.
 * Native token: `qbtc`. Bech32 address prefix: `qbtc`.
-* Consensus: **CometBFT, forked** to use ML-DSA signatures instead of Ed25519.
+* Consensus: **CometBFT** with ML-DSA-65 signatures instead of Ed25519.
 * One custom module (`x/qbtc`) that handles UTXO mirroring, claim verification, and the ZK PLONK verifier.
 * A Bitcoin reader inside each validator's node. It reads new Bitcoin blocks from the validator's own Bitcoin node, and validators attest them in their consensus votes. A block is processed only after validators with more than 2/3 of voting power attest it.
 
@@ -103,11 +105,11 @@ Once a Bitcoin public key has been broadcast (during a normal Bitcoin spend), a 
 
 1. **At launch.** The chain loads a bootstrap seed of the Bitcoin UTXO set. Each UTXO becomes an entitlement entry in QBTC's state. Eligibility is live with no snapshot date: whoever controls an eligible unspent output at claim time can claim it.
 2. **Continuous updates.** As Bitcoin produces new blocks, QBTC's validators ingest them and update the mirror. New UTXOs become new entitlement entries; spent ones are reconciled; coinbase outputs add new entries. Whoever currently controls a Bitcoin UTXO controls the corresponding QBTC entitlement.
-3. **User claims.** A holder's wallet signs a digest for the address they want to claim. A proving service builds the ZK proof and broadcasts the claim. A single transaction can claim up to 50 UTXOs from the same Bitcoin address. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+3. **User claims.** A holder's wallet signs a digest for the address they want to claim. A proving service builds the ZK proof and broadcasts the claim. A single transaction can claim up to 50 UTXOs from the same Bitcoin address. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim.
 4. **Verification.** Validators verify three things: the ZK proof is valid, the UTXO has an outstanding entitlement, and the destination QBTC address is well-formed.
 5. **Release.** The QBTC is minted into the destination address. The entitlement is exhausted to prevent double-claims. The original Bitcoin UTXO is untouched and remains on Bitcoin.
 
-Holders can claim immediately, wait years, or never claim at all. A claimed coin stays claimed after it moves on Bitcoin. The only exception: **governance votes can reclaim dormant exposed-key BTC** (outputs that have not moved for more than 17 years and whose public key is visible on chain). The cutoff is a Bitcoin block height written into each proposal. See [Tokenomics](/research/tokenomics).
+Once claims open, holders can claim right away, wait years, or never claim at all. A claimed coin stays claimed after it moves on Bitcoin. **Waiting carries one risk.** Governance can vote to reclaim the entitlement of any output that has not been claimed. The stated policy today covers only dormant exposed-key BTC: outputs that have not moved for more than 17 years and whose public key is visible on chain. That is a policy, not a rule of the chain, and a later vote can go beyond it. See [Tokenomics](/research/tokenomics).
 
 ## Read next
 
@@ -282,7 +284,7 @@ Wrapping BTC as a token on another chain (Ethereum, a Cosmos chain, etc.) inheri
 
 ## What QBTC does instead: mirror, then claim
 
-QBTC executes the **Hard Fork now**, on a separate ledger. From genesis, QBTC uses ML-DSA signatures at the consensus layer. Every Bitcoin UTXO has a 1:1 entitlement in QBTC's mirror. The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+QBTC executes the **Hard Fork now**, on a separate ledger. From genesis, QBTC uses ML-DSA signatures at the consensus layer. Every Bitcoin UTXO has a 1:1 entitlement in QBTC's mirror. The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim.
 
 * The mirror tracks Bitcoin's UTXO set continuously. Every live BTC UTXO has a corresponding QBTC entitlement of equal size.
 * The mirror updates with every new Bitcoin block. New UTXOs add new entitlements. Spent UTXOs are reconciled. Whoever currently controls a Bitcoin UTXO controls the corresponding QBTC entitlement.
@@ -319,23 +321,35 @@ Source: https://docs.qbtc.net/learn/for-btc-holders
 
 **Note:** **1 BTC in an eligible output = 1 QBTC claimable.** Supported today: P2PKH (`1…`) and P2WPKH (`bc1q…`). No signup. No fees to the project.
 
-**Note:** **Pre-mainnet.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. You do not need to take any action right now. Your BTC is yours.
+**Note:** **Claims are not open yet.** Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. No date is set for that vote. You do not need to take any action right now. Your BTC is yours.
 
 ## The short version
 
-If you control Bitcoin in an eligible output, you can claim an equal amount of QBTC. You claim with a zero-knowledge proof of control of your Bitcoin address. The claim does not publish your Bitcoin public key on chain.
+Once claims open, whoever controls Bitcoin in an eligible output can claim an equal amount of QBTC. You claim with a zero-knowledge proof of control of your Bitcoin address. The claim does not publish your Bitcoin public key on chain.
 
-Eligibility is live, with no snapshot date: whoever controls an eligible unspent output at the time of the claim can claim it. A new output needs 144 Bitcoin confirmations (about one day) before it can claim. Holders can claim at mainnet, wait years, or never claim. The only exception: **dormant exposed-key BTC** (outputs that have not moved for more than 17 years and whose public keys are visible on chain, mostly Satoshi-era P2PK outputs) can be reclaimed by on-chain governance votes. The cutoff is a Bitcoin block height written into each proposal. If your BTC is not in those categories, your claim is not affected.
+Eligibility is live, with no snapshot date: whoever controls an eligible unspent output at the time of the claim can claim it. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim. Governance can change that number.
+
+Once claims open, holders can claim right away, wait years, or never claim. **Waiting carries one risk.** Governance can vote to reclaim the entitlement of any output that has not been claimed. The stated policy today covers only dormant exposed-key BTC: outputs that have not moved for more than 17 years and whose public key is visible on chain. That is a policy, not a rule of the chain, and a later vote can go beyond it. A reclaim never touches the coins on Bitcoin.
 
 **Claiming QBTC cannot cost you any Bitcoin.** Nothing about the process moves, spends, or locks your BTC. The claim never sends a Bitcoin transaction.
 
 ## What you need to know
 
 * **You own the claim if you own the BTC.** The claim is computed from the Bitcoin UTXO set, not from a registration or signup. Whoever controls the private key for a Bitcoin address controls the corresponding QBTC claim.
-* **You claim from a wallet that supports QBTC claims.** The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. No Bitcoin transaction is sent.
+* **You claim with the [claim app](#the-claim-app), or from a wallet that supports QBTC claims.** The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. No Bitcoin transaction is sent.
 * **Your BTC public key does not go on chain.** The claim transaction shows only the hash of the address being claimed and the destination QBTC address.
 * **Every QBTC account is post-quantum.** QBTC accounts use ML-DSA-65 keys, and the chain accepts no other key type. Claim to an address from a wallet that supports ML-DSA-65. Vultisig supports ML-DSA-65 from launch. QBTC sent to any other kind of address can never be spent.
 * **You can batch claims.** A single transaction can claim up to 50 UTXOs from the same Bitcoin address.
+
+## The claim app
+
+The claim web app is at `https://claim.qbtc.net`, for use once claims open. It takes you through five steps: your Bitcoin address, the outputs to claim, the QBTC address that receives the coins, the signature, and the claim itself.
+
+* **Browser wallets and Ledger** sign in the app: UniSat, OKX Wallet, Xverse and Ledger. In Xverse, use the Native SegWit (`bc1q…`) address, because its default `3…` address cannot claim.
+* **Other wallets** work by copy and paste: copy the claim message, sign it in a wallet such as Sparrow, Electrum, Trezor Suite, Coldcard or Bitcoin Core, and paste the signature back.
+* **The signature must be a BIP-137 (ECDSA) message signature.** Wallets that sign only with BIP-322 cannot be used.
+
+The app asks you to sign a message, never a Bitcoin transaction. It never needs your seed phrase or private key. Check the address in your browser before you sign.
 
 ## Where do I hold my BTC?
 
@@ -343,11 +357,11 @@ The right action depends on how you currently custody your Bitcoin.
 
 ### On a software self-custody wallet
 
-You control your private keys. You can claim with a wallet that supports QBTC claims, if your output is P2PKH or P2WPKH. No action required now.
+You control your private keys. Once claims open, you can claim with the [claim app](#the-claim-app) or a wallet that supports QBTC claims, if your output is P2PKH or P2WPKH. No action required now.
 
 ### On a hardware wallet (Ledger, Trezor, etc.)
 
-You control your keys, so you control your claim. Claiming needs a wallet that supports QBTC claims. Check with your wallet provider for support.
+You control your keys, so you control your claim. The [claim app](#the-claim-app) works with Ledger directly, and with other devices by pasting a signature.
 
 ### On a paper wallet or seed phrase you can still access
 
@@ -368,7 +382,7 @@ ETF and similar wrapped products do not pass through to the underlying holder. T
 Nothing is required. If you want to be prepared:
 
 1. **Make sure you control your BTC keys.** To claim yourself, you must control the keys when you claim.
-2. **Follow [@qbtc_net on X](https://x.com/qbtc_net)** for mainnet launch announcements and wallet support news, or join the [Discord](https://discord.gg/anMfAjtCPZ).
+2. **Follow [@qbtc_net on X](https://x.com/qbtc_net)** to hear when claims open and which wallets support them, or join the [Discord](https://discord.gg/anMfAjtCPZ).
 3. **Read the [Quantum Threat](/learn/quantum-threat) page** so you understand why this matters even if you never plan to claim.
 
 ## Read next
@@ -384,7 +398,7 @@ Nothing is required. If you want to be prepared:
 
 Source: https://docs.qbtc.net/learn/fair-launch
 
-QBTC launches on terms that mirror Bitcoin's own. No sale. No investor allocation. No team allocation at genesis. No vesting. The entire claimable supply belongs to people who already hold Bitcoin. Genesis has one mint: 50 QBTC, committed to securing the chain during the genesis period. In exchange, the 50 BTC coinbase output of Bitcoin's genesis block (block 0) can never be claimed, because Bitcoin never added it to its UTXO set. So the total stays within 21 million.
+QBTC launches on terms that mirror Bitcoin's own. No sale. No investor allocation. No team allocation at genesis. No vesting. The entire claimable supply belongs to people who already hold Bitcoin. Genesis minted 200 QBTC, 50 to each of the four genesis validators, to secure the chain during the genesis period.
 
 ## What "fair launch" means here
 
@@ -392,9 +406,9 @@ A fair launch, in the sense QBTC uses the term, requires all of the following:
 
 1. **No ICO, IDO, or pre-sale.** The token cannot be purchased from the project before launch. There is no fundraising round in which capital is exchanged for tokens at a discount.
 2. **No investor allocation.** No venture capital and no strategic investors in token form.
-3. **No team allocation at genesis.** The only genesis mint is 50 QBTC. They are committed to securing the chain during the genesis period. The 50 BTC coinbase output of Bitcoin's genesis block (block 0), which no one can claim, offsets them.
+3. **No team allocation at genesis.** The only genesis mint is the 200 QBTC of the four genesis validators, 50 each, to secure the chain during the genesis period.
 4. **Entitlement is determined by an external, immutable signal.** For QBTC, that signal is the Bitcoin UTXO set. Whoever currently controls a Bitcoin UTXO controls the corresponding QBTC entitlement. The project cannot alter who gets what after the fact.
-5. **Anything beyond Path 1 user claims requires governance.** Apart from the 50 QBTC genesis mint, every other path through which QBTC enters circulation is voted on on-chain.
+5. **Anything beyond Path 1 user claims requires governance.** Apart from the 200 QBTC genesis mint, every other path through which QBTC enters circulation is voted on on-chain.
 
 ## Why entitlement comes from Bitcoin
 
@@ -406,7 +420,7 @@ QBTC takes its starting distribution from an existing, public record: the Bitcoi
 
 ## How the supply works
 
-QBTC has a hard cap of **21 million QBTC**, mirroring Bitcoin. After the 50 QBTC genesis mint, tokens are created only when one of two events happens: a user claim, or a successful governance reclamation. The cap is enforced because no Bitcoin UTXO can be claimed twice.
+QBTC has a hard cap of **21 million QBTC**, mirroring Bitcoin. After the 200 QBTC genesis mint, tokens are created only when one of two events happens: a user claim, or a successful governance reclamation. The cap is enforced because no Bitcoin UTXO can be claimed twice.
 
 [Chart: Bitcoin's 21M cap, which is also the QBTC ceiling.]
 
@@ -424,15 +438,15 @@ Whoever currently controls a Bitcoin UTXO controls the corresponding entitlement
 
 A user submits a zero-knowledge proof of ownership of a Bitcoin address along with a list of UTXOs to claim and a destination QBTC address. The chain verifies the proof, marks the referenced UTXOs as claimed, and mints QBTC into the user's account. The minted amount equals the sum of the claimed UTXOs' BTC values.
 
-The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim.
 
-A holder can claim today, in a decade, or never at all, with one exception described below.
+Claims are not open yet: a governance vote switches them on. After that, a holder can claim right away, in a decade, or never at all, unless governance has reclaimed the output first.
 
 ### Path 2: Governance reclaims dormant exposed-key BTC
 
 Bitcoin holds a large amount of BTC in Satoshi-era P2PK outputs (public key permanently on-chain), plus more in reused-address outputs where the public key has been revealed. On Bitcoin Legacy, these are the coins that will be stolen first by a quantum-capable attacker. For current figures by category, see [indexer.qbtc.net](https://indexer.qbtc.net).
 
-QBTC governance can reclaim these UTXOs. Through standard `x/gov` proposals, validators vote on which dormant exposed-key UTXOs to reclaim. The target is outputs that have not moved for more than 17 years. The cutoff is a Bitcoin block height written into each proposal. Later votes can move it forward. When a proposal passes:
+QBTC governance can reclaim these UTXOs. Through standard `x/gov` proposals, validators vote on which UTXOs to reclaim. The stated policy is to reclaim only dormant exposed-key outputs that have not moved for more than 17 years. That is a policy, not a rule of the chain: the chain lets a vote reclaim any unclaimed output. The cutoff is a Bitcoin block height written into each proposal. Later votes can move it forward. When a proposal passes:
 
 1. The referenced UTXOs are marked as claimed in the mirror, with the same flag a user claim would set.
 2. QBTC equal to the reclaimed BTC value is minted on the chain and split 90 / 5 / 5 (described below).
@@ -456,7 +470,7 @@ The 5 + 5 share is the project's only share of QBTC. It does not exist at genesi
 
 ### When the funds receive QBTC
 
-* **At genesis, both funds are empty.** The only genesis mint is 50 QBTC, committed to securing the chain during the genesis period.
+* **At genesis, both funds are empty.** The only genesis mint is the 200 QBTC of the four genesis validators.
 * **The funds grow only when a reclamation passes.** Each proposal lists its outputs, validators vote on chain, and the chain applies the 90 / 5 / 5 split.
 * **No time-based unlocks exist.** The funds receive QBTC on the vote, not on a calendar.
 
@@ -467,7 +481,7 @@ Bitcoin Core is funded by donations and corporate sponsorship. QBTC funds its de
 Contributors get QBTC in the same ways as everyone else:
 
 * Hold Bitcoin and claim it 1:1.
-* Run a validator, or delegate stake to a validator, and earn validator rewards. After launch, anyone can do both.
+* Run a validator, or delegate stake to a validator, and earn validator rewards. Validators need QBTC to self-bond, so this opens up once claims do.
 
 Contributors can also receive QBTC from the development fund, which grows only when reclamations pass. All claims use the same 1:1 rate. No account gets a multiplier.
 
@@ -477,7 +491,7 @@ A team maintains the protocol. A foundation may also support it. The team and an
 
 ## How QBTC is distributed
 
-QBTC follows Bitcoin's distribution. The Bitcoin UTXO set is uneven: a small number of addresses hold a large share of all BTC. QBTC entitlements have the same shape, because each claim is 1:1. The protocol adds no genesis allocation on top of that distribution. The two funds receive QBTC only from later reclamation votes.
+QBTC follows Bitcoin's distribution. The Bitcoin UTXO set is uneven: a small number of addresses hold a large share of all BTC. QBTC entitlements have the same shape, because each claim is 1:1. Apart from the 200 QBTC genesis mint, the protocol adds no allocation on top of that distribution. The two funds receive QBTC only from later reclamation votes.
 
 ## Read next
 
@@ -491,32 +505,36 @@ QBTC follows Bitcoin's distribution. The Bitcoin UTXO set is uneven: a small num
 
 Source: https://docs.qbtc.net/learn/roadmap
 
-QBTC is pre-mainnet. The protocol substrate (post-quantum consensus, ZK-gated claims, the UTXO mirror) runs on a public test network that started in March 2026. The test network may be reset.
+Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. No date is set for that vote.
 
-**Mainnet: a fresh genesis, planned for right after the security audit closes.**
+See [Mainnet](/build/mainnet) for the chain ID, endpoints, genesis files and live parameters.
 
 ## Component status
 
 | Component | Status |
 |---|---|
-| Post-quantum consensus and accounts (ML-DSA-65 / FIPS 204) | **Built**, in chain code |
-| ZK PLONK claim verifier (on-chain) | **Built**, in chain code |
-| Bitcoin block ingestion through validator vote extensions | **Built**, in chain code |
-| User claim mechanism (`MsgClaimWithProof`, batch up to 50 UTXOs; P2PKH and P2WPKH outputs) | **Built**, in chain code |
-| Reserve Module + validator emission formula | **Built**, in chain code |
-| Cosmos `x/gov` governance | **Built**, in chain code |
-| Bootstrap seed of the Bitcoin UTXO set (`utxo-indexer`); eligibility is live, with no snapshot date | **Built**, in chain code |
+| Mainnet (`qbtc-1`) | **Live** since December 24, 2026 |
+| Post-quantum consensus and accounts (ML-DSA-65 / FIPS 204) | **Live** |
+| ZK PLONK claim verifier (on-chain) | **Built**, used once claims open |
+| Bitcoin block ingestion through validator vote extensions | **Live** |
+| User claim mechanism (`MsgClaimWithProof`, batch up to 50 UTXOs; P2PKH and P2WPKH outputs) | **Built**, switched off until a governance vote |
+| Reserve Module + validator emission formula | **Built**, emission switched off by governance proposal 1 |
+| Cosmos `x/gov` governance | **Live** |
+| Bootstrap seed of the Bitcoin UTXO set (`utxo-indexer`); eligibility is live, with no snapshot date | **Live** |
 | Governance reclamation of dormant exposed-key BTC | **Built**; each reclaim is enacted by a governance vote |
-| Pre-launch security review | **In progress** |
+| Security review of the chain code | **In progress** |
 
 Terminology:
 
-* **Built** — present in the chain code, ships at mainnet.
+* **Live** — running on mainnet today.
+* **Built** — deployed on mainnet, but not in use yet.
 * **Enacted by a governance vote** — the mechanism is in code, but each use needs an `x/gov` proposal to pass. Each proposal states which outputs it reclaims.
 
 ## Governance reclamation of dormant exposed-key BTC
 
-Governance votes can reclaim the QBTC entitlement of Bitcoin outputs that have not moved for more than 17 years and whose public key is visible on chain. The cutoff is a Bitcoin block height written into each proposal. Later votes can move it forward. Each reclaim splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The Reserve pays validator and staker rewards. A reclaim does not touch the coins on Bitcoin.
+Governance can vote to reclaim the entitlement of any output that has not been claimed. The stated policy today covers only dormant exposed-key BTC: outputs that have not moved for more than 17 years and whose public key is visible on chain. That is a policy, not a rule of the chain, and a later vote can go beyond it.
+
+The cutoff is a Bitcoin block height written into each proposal. Later votes can move it forward. Each reclaim splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The Reserve pays validator and staker rewards. A reclaim does not touch the coins on Bitcoin.
 
 See [Tokenomics](/research/tokenomics) for the full design.
 
@@ -570,7 +588,7 @@ The exchange controls the private keys, which means the exchange controls the cl
 
 ### What if my BTC is on a hardware wallet (Ledger, Trezor)?
 
-You control your keys, so you control your claim. Claiming needs a wallet that supports QBTC claims. Check with your wallet provider for support.
+You control your keys, so you control your claim. The [claim app](/learn/for-btc-holders#the-claim-app) works with Ledger directly, and with other devices by pasting a signature.
 
 ### What if my BTC is in a paper wallet or seed phrase I have stored offline?
 
@@ -588,11 +606,11 @@ If you can't sign a proof of ownership, you can't claim. This is the same securi
 
 ### Do I need to do anything now?
 
-No. Most holders can claim whenever they want, or never. The exception is **dormant exposed-key BTC**: outputs that have not moved for more than 17 years and whose public keys are already on chain (mostly Satoshi-era P2PK outputs). QBTC governance votes can reclaim those. The cutoff is a Bitcoin block height written into each proposal. If your BTC is not in that category, your claim is not affected by waiting.
+No. Claims are not open yet, and a governance vote switches them on. After that you can claim whenever you want, or never. Waiting carries one risk. Governance can vote to reclaim the entitlement of any output that has not been claimed. The stated policy today covers only dormant exposed-key BTC: outputs that have not moved for more than 17 years and whose public key is visible on chain. That is a policy, not a rule of the chain, and a later vote can go beyond it.
 
 ### How do I claim?
 
-You use a wallet that supports QBTC claims. The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. The self-claim supports P2PKH and P2WPKH outputs today. A new output needs 144 Bitcoin confirmations (about one day) before it can claim. See [For BTC Holders](/learn/for-btc-holders).
+Claims are not open yet. Once they are, you use the [claim app](/learn/for-btc-holders#the-claim-app) at `https://claim.qbtc.net`, or a wallet that supports QBTC claims. The wallet signs a digest with your Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. The self-claim supports P2PKH and P2WPKH outputs today. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim. See [For BTC Holders](/learn/for-btc-holders).
 
 ### What if I've already moved my BTC?
 
@@ -628,7 +646,7 @@ It can in principle, via a soft fork. But: (1) post-quantum signatures are much 
 
 ### Will QBTC become redundant if Bitcoin ships a post-quantum upgrade?
 
-No. QBTC and a Bitcoin soft fork (such as BIP-360) solve different problems and can coexist indefinitely. The soft fork, if and when Bitcoin Core ships it, gives holders a new post-quantum output type they can voluntarily migrate to. QBTC is a separate chain with post-quantum signatures at consensus, a zero-knowledge claim that keeps your public key off chain, and a governance mechanism for the dormant-coin problem that no soft fork can address (the holders aren't there to migrate). The two paths can coexist: claim QBTC at mainnet, hold BTC on Bitcoin, and migrate through a soft fork later. Both options stay open.
+No. QBTC and a Bitcoin soft fork (such as BIP-360) solve different problems and can coexist indefinitely. The soft fork, if and when Bitcoin Core ships it, gives holders a new post-quantum output type they can voluntarily migrate to. QBTC is a separate chain with post-quantum signatures at consensus, a zero-knowledge claim that keeps your public key off chain, and a governance mechanism for the dormant-coin problem that no soft fork can address (the holders aren't there to migrate). The two paths can coexist: claim QBTC once claims open, hold BTC on Bitcoin, and migrate through a soft fork later. Both options stay open.
 
 ### What about a Bitcoin hard fork?
 
@@ -642,7 +660,7 @@ Bitcoin's social consensus does not accept hard forks that change rules affectin
 
 ### Is there a team allocation?
 
-No sale, no investor allocation, no team allocation at genesis, no vesting. The entire **claimable** supply belongs to existing Bitcoin holders (1:1 with BTC). Each governance reclaim of dormant exposed-key BTC splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The two funds are the only project share. One mint at genesis: 50 QBTC, committed to securing the chain during the genesis period. In exchange, the 50 BTC coinbase output of Bitcoin's genesis block (block 0) can never be claimed, because Bitcoin never added it to its UTXO set. So the total stays within 21 million. See [Fair Launch Principles](/learn/fair-launch) for the full disclosure.
+No sale, no investor allocation, no team allocation at genesis, no vesting. The entire **claimable** supply belongs to existing Bitcoin holders (1:1 with BTC). Each governance reclaim of dormant exposed-key BTC splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The two funds are the only project share of reclaimed QBTC. Genesis minted 200 QBTC, 50 to each of the four genesis validators, to secure the chain during the genesis period. See [Fair Launch Principles](/learn/fair-launch) for the full disclosure.
 
 ### Where do validator rewards come from?
 
@@ -656,11 +674,11 @@ No. No public sale, no presale, no investor rounds. There is no way to buy QBTC 
 
 ### What's QBTC built on?
 
-The Cosmos SDK, with consensus on a forked CometBFT that uses ML-DSA-65 (Dilithium / FIPS 204) signatures instead of Ed25519.
+The Cosmos SDK v0.55, with consensus on CometBFT v0.40 using ML-DSA-65 (Dilithium / FIPS 204) signatures instead of Ed25519.
 
 ### Does QBTC use ECDSA anywhere?
 
-Yes, at the account level and at consensus. Validators sign consensus messages with ML-DSA-65. Every account, including the validator operator account, uses an ML-DSA-65 key. The chain rejects all other key types, including secp256k1, ed25519 and multisig. The claim also checks a Bitcoin ECDSA signature inside the zero-knowledge proof.
+Not for QBTC signatures. Validators sign consensus messages with ML-DSA-65. Every account, including the validator operator account, uses an ML-DSA-65 key. The chain rejects all other key types, including secp256k1, ed25519 and multisig. The one place ECDSA appears is the claim: the zero-knowledge proof checks a Bitcoin ECDSA signature.
 
 ### Where can I read the code?
 
@@ -672,21 +690,21 @@ The QBTC block explorer is at [explorer.qbtc.net](https://explorer.qbtc.net). Fo
 
 ### Is there a security review?
 
-A pre-launch security review is in progress. Mainnet follows after it closes.
+A security review of the chain code is in progress.
 
 ## Status
 
 ### Is QBTC live?
 
-A test network has run since March 2026. It is public and may be reset. Mainnet is not live yet. See [Roadmap](/learn/roadmap).
+Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. See [Mainnet](/build/mainnet) for the chain ID, endpoints and parameters. A separate public test network also runs, and may be reset.
 
-### When does mainnet ship?
+### When do claims open?
 
-**Planned for right after the security audit closes.** Mainnet is a fresh genesis. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
+When a governance vote switches them on. No date is set for that vote. Follow [@qbtc_net on X](https://x.com/qbtc_net) or join the [Discord](https://discord.gg/anMfAjtCPZ).
 
 ### What's actually in the code today vs. just specified?
 
-See the [Roadmap](/learn/roadmap) status table. Short version: the post-quantum consensus, the ZK claim verifier, the Bitcoin block ingestion, the user claim mechanism, the Reserve Module, and Cosmos `x/gov` are all in code and run on the test network.
+See the [Roadmap](/learn/roadmap) status table. Short version: the post-quantum consensus, the ZK claim verifier, the Bitcoin block ingestion, the user claim mechanism, the Reserve Module, and Cosmos `x/gov` are all in code and deployed on mainnet. Claims and Reserve emission are switched off there today.
 
 ---
 
@@ -700,11 +718,12 @@ Documentation for developers, integrators, and node operators. If you want to un
 
 * [Architecture](/build/architecture), a tour of the chain daemon, Bitcoin block ingestion, the ZK proof service, and how Bitcoin's state is mirrored.
 * [Quantum Resistance (ML-DSA)](/build/quantum-resistance), the cryptographic substrate.
-* [Consensus & Validators](/build/consensus), the CometBFT fork and validator economics.
+* [Consensus & Validators](/build/consensus), CometBFT with ML-DSA-65 and validator economics.
 * [Claim Mechanism](/build/claim-mechanism), how a Bitcoin holder converts a claim into spendable QBTC.
 
 ## Run a node
 
+* [Mainnet (qbtc-1)](/build/mainnet), chain ID, endpoints, genesis files, parameters, and proving files.
 * [Running a Node](/build/running-a-node), hardware, install, configuration.
 
 ## Integrate
@@ -722,7 +741,7 @@ Documentation for developers, integrators, and node operators. If you want to un
 
 Source: https://docs.qbtc.net/build/architecture
 
-QBTC is a Cosmos SDK application chain that runs on a forked CometBFT consensus engine using post-quantum signatures. It maintains a mirror of the Bitcoin UTXO set inside its own state and accepts zero-knowledge proofs of BTC ownership as claims against that mirror.
+QBTC is a Cosmos SDK application chain that runs on the CometBFT consensus engine with post-quantum signatures. It maintains a mirror of the Bitcoin UTXO set inside its own state and accepts zero-knowledge proofs of BTC ownership as claims against that mirror.
 
 For deeper specifications, see the [Protocol Specification](/research/protocol-spec).
 
@@ -735,7 +754,7 @@ flowchart TD
     subgraph QBTCD["qbtcd (chain daemon)"]
         direction LR
         CMT["<b>CometBFT (PQ)</b><br/>ML-DSA-65 consensus<br/>vote extensions"]
-        SDK["<b>Cosmos SDK core</b><br/>auth, bank, stake,<br/>gov, IBC, wasm"]
+        SDK["<b>Cosmos SDK core</b><br/>auth, bank, stake,<br/>gov, upgrade"]
         XQ["<b>x/qbtc</b><br/>Bitcoin reader<br/>UTXO mirror<br/>claims, ZK verifier"]
     end
     PS["<b>proof-service</b><br/>PLONK prover (HTTP)"]
@@ -749,7 +768,7 @@ flowchart TD
 
 ### 1. The chain daemon (`qbtcd`)
 
-`qbtcd` is a Cosmos SDK v0.55 application binary. It registers the standard SDK modules (`auth`, `bank`, `staking`, `slashing`, `distribution`, `gov`, `upgrade`, `evidence`, `feegrant`, `authz`, `consensus`, `params`, `epochs`, `group`, IBC v10, ICS-27 interchain accounts, IBC transfer, CosmWasm, and `tokenfactory`) and adds one custom module: **`x/qbtc`**.
+`qbtcd` is a Cosmos SDK v0.55 application binary. It registers the standard SDK modules (`auth`, `bank`, `staking`, `slashing`, `distribution`, `gov`, `upgrade`, `evidence`, `feegrant`, `authz`, `consensus`, and `epochs`) and adds one custom module: **`x/qbtc`**. IBC, CosmWasm and `tokenfactory` are not enabled. They are planned for a later governance software upgrade.
 
 Notable chain parameters:
 
@@ -757,11 +776,11 @@ Notable chain parameters:
 * **Default bond denom:** `qbtc`.
 * **Coin type:** 118 (standard Cosmos).
 
-### 2. The post-quantum consensus engine (CometBFT, forked)
+### 2. The post-quantum consensus engine (CometBFT)
 
-QBTC depends on a fork of CometBFT that introduces a new `crypto/mldsa` package and routes consensus signing through ML-DSA (CRYSTALS-Dilithium / FIPS 204) instead of Ed25519.
+QBTC uses upstream CometBFT v0.40.0 and its `crypto/mldsa65` package. Consensus signing uses ML-DSA (CRYSTALS-Dilithium / FIPS 204) instead of Ed25519.
 
-Every validator's consensus key is an ML-DSA key, every vote is signed with ML-DSA, every block-commit signature is ML-DSA. No wrapper or sidecar layer. The fork is maintained at `github.com/qbtc-net/cometbft`.
+Every validator's consensus key is an ML-DSA key, every vote is signed with ML-DSA, every block-commit signature is ML-DSA. No wrapper or sidecar layer.
 
 QBTC uses the ML-DSA-65 parameter set. ML-DSA-65 signatures are larger than Ed25519 (3309 bytes vs. 64 bytes per FIPS 204), which affects block size and bandwidth. The trade-off is intentional: the consensus path has no ECDSA or Ed25519 dependency. Accounts use ML-DSA-65 as well. The chain rejects all other account key types, including secp256k1, ed25519 and multisig.
 
@@ -779,7 +798,7 @@ The single custom module handles everything QBTC-specific:
 | `zk/` | PLONK circuits and the on-chain verifier for claim proofs |
 | `btcreader/` | The Bitcoin reader: fetches and checks blocks from the validator's own Bitcoin node and caches them for vote extensions |
 
-The module's surface area is intentionally small. Standard SDK modules handle staking, governance, fees, and IBC. The custom module is the part that has to be QBTC-specific.
+The module's surface area is intentionally small. Standard SDK modules handle staking, governance, and fees. The custom module is the part that has to be QBTC-specific.
 
 ### 4. Bitcoin block ingestion (vote extensions)
 
@@ -848,7 +867,7 @@ The chain's consensus signing path uses **ML-DSA** (Module-Lattice-Based Digital
 
 Every validator's consensus key is an ML-DSA key. Every consensus vote, every block-commit signature, every gossip message is signed with ML-DSA. There is no ECDSA or Ed25519 dependency anywhere in the consensus path.
 
-Implemented via a fork of CometBFT at `github.com/qbtc-net/cometbft`, which adds a `crypto/mldsa` package and routes signing through it.
+Implemented with upstream CometBFT v0.40.0 and its `crypto/mldsa65` package. The chain's consensus parameters allow `ml_dsa_65` as the only validator key type.
 
 If validators signed with Ed25519, a quantum-capable adversary could forge a validator signature and rewrite chain history. ML-DSA is lattice-based and is believed secure against known classical and quantum attacks. QBTC uses the ML-DSA-65 parameter set (NIST security category 3).
 
@@ -870,13 +889,14 @@ A claim carries a zero-knowledge proof of control of a Bitcoin address. The Bitc
 The proof system is **PLONK**, a SNARK-style construction. The circuit verifies:
 
 * A valid ECDSA signature by a Bitcoin key.
-* That the corresponding public key hashes (via Hash160) to a specific Bitcoin address.
-* Binding to a specific destination QBTC address (so a proof can't be replayed against a different destination).
+* That the SHA-256 of the corresponding public key matches a public input. The chain then checks that its RIPEMD-160 is the hash in the claimed Bitcoin address.
 
-Public inputs (revealed on-chain):
+The signature is over a claim message that names the chain ID, the Bitcoin address, the destination QBTC address and an optional referrer. So a proof can't be replayed on another chain or against another destination.
 
-* Hash160 of the Bitcoin address.
-* Destination QBTC address.
+Public inputs:
+
+* The digest of the claim message. The chain rebuilds it from the claim, so the proof fails if any field differs.
+* The SHA-256 of the compressed Bitcoin public key.
 
 Hidden inputs (not published on chain):
 
@@ -896,7 +916,7 @@ Accounts use ML-DSA-65 too. Every account, including the validator operator acco
 ## References
 
 * NIST FIPS 204: ML-DSA specification.
-* `github.com/qbtc-net/cometbft`: the forked CometBFT.
+* `github.com/cometbft/cometbft` v0.40.0: the consensus engine.
 * `x/qbtc/zk/`: PLONK circuits and on-chain verifier in the chain code.
 * [Protocol Specification §1, §2.3](/research/protocol-spec).
 
@@ -906,11 +926,11 @@ Accounts use ML-DSA-65 too. Every account, including the validator operator acco
 
 Source: https://docs.qbtc.net/build/consensus
 
-QBTC consensus is **CometBFT, forked** to use ML-DSA signatures instead of Ed25519. The economic layer is standard Cosmos `x/staking` and `x/distribution`. The only QBTC-specific consensus addition is Bitcoin block ingestion through vote extensions.
+QBTC consensus is **CometBFT** with ML-DSA-65 signatures instead of Ed25519. The economic layer is standard Cosmos `x/staking` and `x/distribution`. The only QBTC-specific consensus addition is Bitcoin block ingestion through vote extensions.
 
 ## Consensus engine
 
-The chain depends on `github.com/qbtc-net/cometbft`, a fork of CometBFT that replaces Ed25519 with ML-DSA throughout the consensus signing path. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
+The chain uses the upstream `github.com/cometbft/cometbft` v0.40.0, which supports ML-DSA-65 keys. The consensus parameters allow `ml_dsa_65` as the only validator key type, and the chain refuses a transaction that changes that list. See [Quantum Resistance (ML-DSA)](/build/quantum-resistance) for details.
 
 ## Validator set
 
@@ -918,7 +938,7 @@ Validators bond QBTC via the standard Cosmos `x/staking` module (see [Becoming a
 
 * **Bonding**: standard `x/staking` semantics (self-bond from the validator's own account; no inflation, so rewards come from fees and Reserve emission).
 * **Slashing**: standard `x/slashing` — double-sign and downtime.
-* **Unbonding period**: 21 days on the current test network (a genesis parameter; subject to change at mainnet).
+* **Unbonding period**: 21 days on mainnet. Governance can change it.
 * **Validator consensus key**: ML-DSA-65 (`/cosmos.crypto.mldsa65.PubKey`).
 * **Account keys** (including the validator operator account): ML-DSA-65 only. The chain rejects all other key types, including secp256k1, ed25519 and multisig.
 
@@ -931,11 +951,11 @@ In addition to standard Cosmos validator duties, QBTC validators also:
 
 ## Validator rewards
 
-Validators earn from the **Reserve Module** (drawn down per the chain's emission formula) plus transaction fees. There is no inflationary minting. See [Tokenomics](/research/tokenomics) and the [Protocol Specification §2.5](/research/protocol-spec).
+Validators earn from the **Reserve Module** (drawn down per the chain's emission formula) plus transaction fees. There is no inflationary minting. Reserve emission is switched off on mainnet today (`EmissionCurve` is `0`), so validators earn transaction fees only. See [Tokenomics](/research/tokenomics) and the [Protocol Specification §2.5](/research/protocol-spec).
 
 ## Governance
 
-Standard Cosmos `x/gov`. Proposals follow the standard voting period, deposit requirements, and threshold rules. No custom QBTC governance logic.
+Standard Cosmos `x/gov`. Proposals follow the standard voting period, deposit requirements, and threshold rules. On mainnet the voting period is 48 hours and the minimum deposit is 0.1 QBTC. See [Mainnet](/build/mainnet#governance) for all values. No custom QBTC governance logic.
 
 ## Read next
 
@@ -951,9 +971,11 @@ Source: https://docs.qbtc.net/build/claim-mechanism
 
 The claim mechanism is how a Bitcoin holder converts their QBTC entitlement into spendable QBTC. Everything described here is implemented in `x/qbtc` in the chain code.
 
+**Note:** **Claims are not open yet on mainnet.** `qbtc-1` rejects claims while `ClaimWithProofDisabled` is `1`. A governance vote switches them on.
+
 ## What's in QBTC's state
 
-The chain loads a bootstrap seed of the Bitcoin UTXO set (`genesis-954355.bin`). Eligibility is live with no snapshot date: whoever controls an eligible unspent output at claim time can claim it. For every tracked UTXO, QBTC stores a claim entry that includes:
+The chain loaded a bootstrap seed of the Bitcoin UTXO set at Bitcoin block 980,433 (`genesis-980433.bin`), and has followed Bitcoin block by block since. Eligibility is live with no snapshot date: whoever controls an eligible unspent output at claim time can claim it. For every tracked UTXO, QBTC stores a claim entry that includes:
 
 * The Bitcoin Hash160 (the 20-byte address hash).
 * The UTXO's BTC amount, scaled 1:1 to QBTC.
@@ -967,8 +989,8 @@ As new Bitcoin blocks are ingested through validator vote extensions (see [Archi
 
 ## Supported today
 
-* **Address types:** P2PKH (`1…`) and P2WPKH (`bc1q…`). Other address types cannot self-claim today.
-* **Confirmations:** a new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+* **Address types:** P2PKH (`1…`) and P2WPKH (`bc1q…`, 42 characters). A `1…` address must come from a compressed public key. Other address types cannot self-claim today.
+* **Confirmations:** a new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim. This is the mainnet value of `MinUtxoConfirmationBlocks`, which governance can change.
 
 ## The proof
 
@@ -976,12 +998,20 @@ To claim, a holder submits a `MsgClaimWithProof` transaction containing:
 
 * A **PLONK zero-knowledge proof** of ownership of a Bitcoin address.
 * The list of UTXOs to claim, up to **50 UTXOs per transaction**.
+* The Bitcoin address being claimed.
 * A destination QBTC address.
+* Optionally, the QBTC address of a referrer.
 
-The proof's public inputs (revealed on-chain):
+The Bitcoin key signs this text as a BIP-137 "Bitcoin Signed Message":
 
-* Hash160 of the Bitcoin address being claimed.
-* The destination QBTC address.
+```
+qbtc-claim-v1|qbtc-1|<bitcoin address>|<destination>[|<referrer>]
+```
+
+The proof's public inputs:
+
+* The digest of that message. The chain rebuilds it from the claim, so a proof is valid only for this chain, Bitcoin address, destination and referrer.
+* The SHA-256 of the compressed Bitcoin public key. The chain checks that its RIPEMD-160 matches the Bitcoin address.
 
 The proof's hidden inputs (not published on chain):
 
@@ -994,12 +1024,15 @@ The chain verifies control of the address. The Bitcoin public key does not go on
 
 When a validator receives a `MsgClaimWithProof`, the handler (`x/qbtc/keeper/handle_msg_claim_with_proof.go`) executes:
 
-1. **Proof verification.** The on-chain PLONK verifier checks the proof against the public inputs.
-2. **For each claimed UTXO:**
-   * Verify the UTXO exists in QBTC's state.
-   * Verify its `EntitledAmount > 0` (not previously claimed).
-   * Verify the UTXO's stored Hash160 matches the proven address.
-3. **Atomic disbursement.** If any check fails, the entire batch reverts (cache-context semantics). If all pass, QBTC equal to the cumulative `EntitledAmount` is minted to the destination, and each claimed UTXO's `EntitledAmount` is set to 0.
+1. **Proof verification.** The on-chain PLONK verifier checks the proof against the public inputs. An invalid proof never enters the mempool.
+2. **For each listed UTXO:**
+   * Check that the UTXO exists in QBTC's state.
+   * Check that its `EntitledAmount > 0` (not previously claimed).
+   * Check that it is at the proven address.
+   * Check that it has enough confirmations.
+
+   A UTXO that fails a check is skipped, and the response reports how many were skipped. The claim fails if no UTXO is left.
+3. **Atomic disbursement.** The remaining UTXOs are claimed together or not at all. QBTC equal to the cumulative `EntitledAmount` is minted to the destination, and each claimed UTXO's `EntitledAmount` is set to 0.
 
 ## Double-claim prevention and taint propagation
 
@@ -1012,12 +1045,37 @@ Propagation makes governance reclamation (see [Tokenomics](/research/tokenomics)
 ## What claims do not do
 
 * Claims do not move BTC. Your Bitcoin remains on the Bitcoin chain after claiming.
-* Claims have no expiry date. Governance can reclaim long-dormant outputs whose public key is already visible on Bitcoin (see [Tokenomics](/research/tokenomics)).
+* Claims have no expiry date. Governance can vote to reclaim unclaimed outputs; the stated policy covers only long-dormant outputs whose public key is visible on Bitcoin (see [Tokenomics](/research/tokenomics)).
+* Claims do not cost gas. A claim is a free transaction.
 * Claims do not require any prior registration.
 
 ## Proof generation
 
 The wallet signs a digest with the Bitcoin key and sends the signature to a proving service. The service builds the zero-knowledge proof and broadcasts the claim. The Bitcoin public key never goes on chain. The private key stays in the wallet.
+
+The public proving service is `https://proof-service.qbtc.net`. The [claim app](/learn/for-btc-holders#the-claim-app), `https://claim.qbtc.net`, uses it, and the service submits the claim for you, so you need no QBTC to claim.
+
+### Prove it yourself
+
+You can build the proof on your own machine, so that no service sees your signature or public key.
+
+1. Build `zkprover` from the [chain repository](/build/running-a-node#build-qbtcd) with `make build-prover`.
+2. Download the two [proving files for `qbtc-1`](/build/mainnet#proving-files) and check their SHA-256.
+3. Print the claim message and sign it with the wallet that holds the address:
+
+   ```bash
+   ./build/zkprover message --chain-id qbtc-1 --bitcoin-address bc1q... --claimer qbtc1...
+   ```
+
+4. Build the proof. `--setup-dir` is the folder that holds the two files:
+
+   ```bash
+   ./build/zkprover prove --chain-id qbtc-1 --bitcoin-address bc1q... --claimer qbtc1... \
+     --utxo <txid>:<vout> --signature '<base64 from the wallet>' \
+     --setup-dir ./zk-setup -o claim.json
+   ```
+
+5. Once claims are open, submit it with `qbtcd tx qbtc claim-with-proof claim.json --from <key>`.
 
 ## References
 
@@ -1028,60 +1086,192 @@ The wallet signs a digest with the Bitcoin key and sends the signature to a prov
 
 ---
 
+# Mainnet (qbtc-1)
+
+Source: https://docs.qbtc.net/build/mainnet
+
+**Note:** **Mainnet is live. Claims are not open yet.** `qbtc-1` has been producing blocks since December 24, 2026. Claims are switched off on the network until a governance vote switches them on. No date is set for that vote.
+
+## Network
+
+| | |
+|---|---|
+| Chain ID | `qbtc-1` |
+| Genesis time | `2026-12-24T09:16:53Z` |
+| Block 1 hash | `33924CD8EC75473A87C0D3FB4F223BD2BFBA420F5950326608F531013F46C023` |
+| Base denom | `qbtc` (1 QBTC = 100,000,000 base units) |
+| Genesis supply | 200 QBTC, 50 to each of the four genesis validators |
+| First Bitcoin block processed | 980,434 |
+| Source commit | [`822943a`](https://github.com/qbtc-net/qbtc/commit/822943aae48debbdf12ec95dd26ab03f6daaf00c) |
+| Cosmos SDK / CometBFT | v0.55.0 / v0.40.0 |
+
+**Note:** The public nodes report the build as commit `88f8c76`. Its source tree is identical to `822943a` in the public repository; only the commit hash differs.
+
+## Public endpoints
+
+| Service | URL |
+|---|---|
+| Cosmos REST | `https://rest.qbtc.net` |
+| CometBFT RPC | `https://rpc.qbtc.net` |
+| Proof service | `https://proof-service.qbtc.net` |
+| Explorer | [explorer.qbtc.net](https://explorer.qbtc.net) |
+| Claim app, for use once claims open | `https://claim.qbtc.net` |
+
+Public P2P peers are not published yet, so a node outside the current set cannot sync today. See [Running a Node](/build/running-a-node). Examples for the REST and RPC endpoints are in the [API Reference](/build/api-reference#qbtc-chain-access).
+
+## Genesis files
+
+| File | Source |
+|---|---|
+| `genesis.json` | The `/genesis` method of `https://rpc.qbtc.net` |
+| `genesis.bin` | [`genesis-980433.bin`](https://sgp1.vultrobjects.com/genesis/genesis-980433.bin), 32,517,695,784 bytes |
+
+`genesis.bin` is the bootstrap seed of the Bitcoin UTXO set at Bitcoin block 980,433. It is not an eligibility snapshot: the chain follows every later Bitcoin block.
+
+You do not need a separate checksum for `genesis.bin`. The genesis file holds the SHA-256 of each of its 162 chunks, and `qbtcd` refuses a file that does not match. [Running a Node](/build/running-a-node#download-the-genesis-files) has the commands.
+
+## Proving files
+
+A claim proof is built with a constraint system (`circuit.cs`) and a proving key (`proving.key`). You need both to run [`zkprover`](/build/claim-mechanism#prove-it-yourself) or your own `proof-service` for `qbtc-1`.
+
+```bash
+mkdir -p zk-setup && cd zk-setup
+curl -fO https://proof-service.qbtc.net/zk/circuit.cs
+curl -fO https://proof-service.qbtc.net/zk/proving.key
+sha256sum -c <<'SUMS'
+a59581b485494ed1b1c4d02b52ab31c55912b79455b4c6874148fb03b2031ef1  circuit.cs
+1920f40e3d1c8073a07cdbaf96f5dc8208f69c93aaacf6c82c908904ec00d912  proving.key
+SUMS
+```
+
+`circuit.cs` is about 35 MB and `proving.key` about 134 MB. Both lines must end in `OK`.
+
+The matching verifying key is part of the genesis and cannot be replaced. To check the key that the chain uses:
+
+```bash
+curl -s https://rpc.qbtc.net/genesis \
+  | jq -r '.result.genesis.app_state.qbtc.zk_verifying_key' | base64 -d | sha256sum
+# → 1f9408039e138003fae07e3d670c5c82296893866e67a134b5a2218dc9701484
+```
+
+## Parameters
+
+Values read from the network on January 1, 2027. Governance can change them. Read the current values from the [API](/build/api-reference#chain-parameters).
+
+### `x/qbtc`
+
+| Parameter | Value | Meaning |
+|---|---|---|
+| `ClaimWithProofDisabled` | `1` | Claims with a proof are off. |
+| `MemoClaimDisabled` | `1` | Claims by Bitcoin memo are off. |
+| `MinUtxoConfirmationBlocks` | `4320` | Bitcoin confirmations before a new output can claim, about 30 days. |
+| `MaxClaimsPerBlock` | `200` | Claim messages allowed in one block. |
+| `EmissionCurve` | `0` | Reserve emission is off. Set by governance proposal 1. |
+| `BlocksPerYear` | `4950000` | Used by the emission formula. |
+| `ReferrerRewardBps` | `500` | Referrer reward: 5% of the claim, paid from the referral pool while it has a balance. |
+| `RefereeRewardBps` | `0` | Extra reward for the claimer when a referrer is named. |
+
+### Staking and slashing
+
+| Parameter | Value |
+|---|---|
+| Max validators | 100 |
+| Unbonding period | 21 days |
+| Downtime | 1% slash and a 10-minute jail for signing fewer than 50% of the last 10,000 blocks |
+| Double-sign | 5% slash and permanent tombstone |
+
+### Governance
+
+| Parameter | Value |
+|---|---|
+| Voting period | 48 hours (24 hours for an expedited proposal) |
+| Minimum deposit | 0.1 QBTC (0.5 QBTC for an expedited proposal) |
+| Quorum | 33.4% |
+| Pass threshold | 50% (66.7% for an expedited proposal) |
+| Veto threshold | 33.4% |
+
+## Test network
+
+A separate public test network runs with chain ID `qbtc`, at `https://rest.qbtc.net/testnet` and `https://rpc.qbtc.net/testnet`. It can be reset at any time, and its parameters differ from mainnet. Test network QBTC is not mainnet QBTC.
+
+## See also
+
+* [Running a Node](/build/running-a-node)
+* [API Reference](/build/api-reference)
+* [Claim Mechanism](/build/claim-mechanism)
+* [Roadmap](/learn/roadmap)
+
+---
+
 # Running a Node
 
 Source: https://docs.qbtc.net/build/running-a-node
 
-**Note:** **Test network.** A test network has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The instructions below stand up a node against the current public **test network**. Endpoints, the chain ID, and the pinned version can change before mainnet — always cross-check the [chain repository](https://github.com/qbtc-net/qbtc) for the latest values.
+**Note:** **Public peers are not published yet.** Mainnet (`qbtc-1`) is live, but a node outside the current set has no peer to sync from today. You can build `qbtcd`, prepare the node and check the genesis files now. To read chain data, use the [public endpoints](/build/mainnet#public-endpoints). Peer addresses will be added to this page when they are published.
 
-**Note:** **Launch build.** This page describes the launch build: ML-DSA-65 keys, and a Bitcoin reader built into `qbtcd`. The current test network runs an earlier build, and until the relaunch the install script installs that earlier build.
+This page covers mainnet. The chain ID, endpoints, files and parameters are on the [Mainnet](/build/mainnet) page.
 
-A QBTC node is one process, **`qbtcd`**: the chain daemon (Cosmos SDK with the ML-DSA CometBFT fork).
+A QBTC node is one process, **`qbtcd`**: the chain daemon (Cosmos SDK v0.55 and CometBFT v0.40 with ML-DSA-65 keys).
 
 Validators also need a **Bitcoin full node** (Bitcoin Core with RPC enabled). The Bitcoin reader inside `qbtcd` reads new Bitcoin blocks from it, and the validator attests those blocks in its consensus votes. The Bitcoin node can run on the same machine or a separate one. See [Architecture](/build/architecture) for how the parts fit together.
 
 ## Prerequisites
 
-* A Linux host (the installer targets `linux-amd64` release binaries and `systemd`).
-* `curl`, `tar`, `sudo`, `sha256sum`, and `systemctl` available on the host.
+* A Linux host with `git`, `curl`, `jq`, and `make`.
+* **Go 1.26.8 or later** and a C compiler.
+* Disk space for the UTXO snapshot: `genesis.bin` is 32.5 GB, and the node writes a second copy of the same size, split into chunks, when it first starts.
 * Validators only: a reachable Bitcoin Core node with RPC enabled (host, port, RPC username, and password).
-* For building from source instead of using release binaries: **Go 1.26+** and **Make**.
 
-## Quick install (recommended)
+## Build qbtcd
 
-The chain repo ships an install script that downloads the `qbtcd` binary to `/usr/local/bin`, optionally sets up Cosmovisor for upgrade management, initializes the node home directory, downloads the genesis file, and installs a `systemd` service.
-
-```bash
-curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash
-```
-
-To pin a specific version (recommended for reproducibility — check the [releases page](https://github.com/qbtc-net/qbtc/releases) for the current version):
+There are no release binaries for mainnet yet, and the repository's `scripts/install.sh` does not work until there are. Build from the commit that mainnet runs:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh | bash -s -- -v <version>
+git clone https://github.com/qbtc-net/qbtc.git
+cd qbtc
+git checkout 822943aae48debbdf12ec95dd26ab03f6daaf00c
+make build
+sudo install -m 755 build/qbtcd /usr/local/bin/qbtcd
 ```
 
-or via environment variable:
+`make build` produces `qbtcd` and `utxo-indexer` (builds the bootstrap UTXO seed) in `./build/`. Two more targets build the proving tools:
+
+* `make build-prover` builds `zkprover`, the local ZK proof CLI.
+* `make build-proof-service` builds `proof-service`, the HTTP prover.
+
+Both need the [proving files for `qbtc-1`](/build/mainnet#proving-files).
+
+## Initialize the node
 
 ```bash
-QBTC_VERSION=<version> bash -c "$(curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh)"
+qbtcd init my-node --chain-id qbtc-1
+qbtcd config set client chain-id qbtc-1
 ```
 
-**Note:** Piping a remote script straight into `bash` runs unreviewed code as your user. If you prefer to inspect it first:
+This creates the node home, `~/.qbtc`, with an ML-DSA-65 consensus key.
+
+## Download the genesis files
+
+Replace the generated genesis with the mainnet one and validate it:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/qbtc-net/qbtc/main/scripts/install.sh -o qbtc-install.sh
-less qbtc-install.sh
-bash qbtc-install.sh
+curl -fsS https://rpc.qbtc.net/genesis | jq '.result.genesis' > ~/.qbtc/config/genesis.json
+jq -r '.chain_id, .genesis_time' ~/.qbtc/config/genesis.json
+# → qbtc-1
+# → 2026-12-24T09:16:53Z
+qbtcd genesis validate
 ```
 
-### What the installer creates
+Then download the UTXO snapshot (32.5 GB) as `genesis.bin`:
 
-| Path | Contents |
-|---|---|
-| `/usr/local/bin/qbtcd` | The chain binary. |
-| `$HOME/.qbtc` | Chain daemon home (config, data, genesis). |
-| `systemd` unit `qbtcd` | Service definition (auto-restart, raised file-descriptor limit). |
+```bash
+curl -f -C - -o ~/.qbtc/config/genesis.bin \
+  https://sgp1.vultrobjects.com/genesis/genesis-980433.bin
+```
+
+The genesis file holds the SHA-256 of each chunk of `genesis.bin`. On its first start the node splits the file, checks every chunk, and refuses to start if one does not match. It then loads one chunk per block.
+
+You can delete `~/.qbtc/config/genesis.bin` and `~/.qbtc/utxo_chunks/` after the node has logged `loaded genesis UTXO chunk` for the last chunk and has committed a later block.
 
 ## Configure the Bitcoin reader (validators)
 
@@ -1111,8 +1301,27 @@ The reader fetches each block from your Bitcoin node, checks its hash and merkle
 
 ## Start the node
 
+Once you have a peer, set `persistent_peers` in the `[p2p]` section of `~/.qbtc/config/config.toml`. Then create a `systemd` service:
+
 ```bash
-sudo systemctl start qbtcd
+sudo tee /etc/systemd/system/qbtcd.service > /dev/null <<EOF
+[Unit]
+Description=QBTC Daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$USER
+ExecStart=/usr/local/bin/qbtcd start --home $HOME/.qbtc
+Restart=always
+RestartSec=10
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now qbtcd
 ```
 
 Check status and follow logs:
@@ -1122,89 +1331,42 @@ sudo systemctl status qbtcd
 sudo journalctl -u qbtcd -f
 ```
 
-To start automatically on boot:
-
-```bash
-sudo systemctl enable qbtcd
-```
-
 ## Ports
 
 | Port | Process | Purpose |
 |---|---|---|
 | `26656` | `qbtcd` | CometBFT P2P. |
 | `26657` | `qbtcd` | CometBFT RPC. |
+| `1317` | `qbtcd` | Cosmos REST, if enabled in `app.toml`. |
 | `9090` | `qbtcd` | Cosmos gRPC. |
 | `8332` | Bitcoin node | Bitcoin RPC (the `qbtcd` Bitcoin reader reads from here). |
 
-Open `26656` to peers so your node can sync. Keep `26657`, `9090`, and the Bitcoin RPC port firewalled to localhost or trusted hosts.
+Open `26656` to peers so your node can sync. Keep `26657`, `1317`, `9090`, and the Bitcoin RPC port firewalled to localhost or trusted hosts.
 
 ## State sync (fast bootstrap)
 
-Syncing a QBTC node from genesis can take a long time — blocks contain ML-DSA signatures and Bitcoin block data, so the chain grows quickly. CometBFT **state sync** lets a new node download a recent state snapshot from peers and skip replaying history, reducing bootstrap time from hours to minutes.
+CometBFT **state sync** lets a new node download a recent state snapshot from peers and skip replaying history. It is not available on mainnet yet: it needs peers that serve snapshots, and at least two RPC servers run by different operators to check the trust hash against. Today there is one public RPC server, `https://rpc.qbtc.net`.
 
-### Configure state sync
+When it is available, set these values in the `[statesync]` section of `~/.qbtc/config/config.toml`. Take the trust height and hash from the [explorer's state sync page](https://explorer.qbtc.net/qbtc/statesync) and check that every RPC server reports the same hash:
 
-1. **Get the current trust height and trust hash.** The [QBTC explorer statesync page](https://explorer.qbtc.net/qbtc/statesync) always shows fresh values. Copy them from there — they change as the chain advances and the values below will be stale by the time you read this.
-
-2. **Edit `~/.qbtc/config/config.toml`** — find the `[state-sync]` section and fill in the values from the explorer:
-
-   ```toml
-   [state-sync]
-   enable = true
-   rpc_servers = "https://api.vultisig.com/qbtc-node"
-   trust_height = 187000
-   trust_hash = "7015658B389218B808D6DCCED74CDFED78A4E2D8686575723F1B6CCFB92D2741"
-   trust_period = "168h"
-   ```
-
-   The height and hash above are illustrative — always use the current values from the explorer.
-
-3. **Enable snapshots in `~/.qbtc/config/app.toml`** so your node can also serve state sync to others:
-
-   ```toml
-   # snapshot-interval must be a multiple of pruning-keep-every
-   snapshot-interval = 1000
-   # each snapshot is ~500 MiB; 2 is enough for most operators
-   snapshot-keep-recent = 2
-   ```
-
-4. **Reset chain data** if the node has already started syncing from genesis:
-
-   ```bash
-   qbtcd unsafe-reset-all
-   # or, if that subcommand is not found on your build:
-   qbtcd tendermint unsafe-reset-all
-   ```
-
-5. **Start the node** and watch for state sync to kick in:
-
-   ```bash
-   sudo systemctl start qbtcd
-   sudo journalctl -u qbtcd -f
-   # look for: "Discovered new snapshot" and "Restored state sync snapshot"
-   ```
-
-**Note:** State sync skips verifying the full block history — you are trusting that the snapshot is correct. Always use a trust height and hash from the official explorer or a validator you know personally. Do not copy values from anonymous posts.
-
-## Building from source
-
-If you would rather build the binaries yourself:
-
-```bash
-git clone https://github.com/qbtc-net/qbtc.git
-cd qbtc
-make build
+```toml
+[statesync]
+enable = true
+rpc_servers = "https://<rpc-1>,https://<rpc-2>"
+trust_height = <height>
+trust_hash = "<hash>"
+trust_period = "168h0m0s"
 ```
 
-`make build` produces the chain binaries into `./build/`: `qbtcd`, `zkprover` (the local ZK proof CLI — see [Architecture](/build/architecture)), `proof-service` (the optional hosted PLONK prover), and `utxo-indexer` (builds the bootstrap UTXO seed). Run the test suite with:
+State sync runs only on a node without local state. `qbtcd comet unsafe-reset-all` removes the data of a node that has already started.
 
-```bash
-make test
-go test -tags=testing ./x/qbtc/zk/...
-```
+To serve snapshots to others, set `snapshot-interval` in the `[state-sync]` section of `~/.qbtc/config/app.toml` (for example `1000`; `0` turns it off).
 
-For a throwaway local devnet, the repo includes a helper:
+**Note:** State sync skips verifying the full block history. You trust that the snapshot is correct. Take the trust height and hash from the official explorer or a validator you know personally, not from anonymous posts.
+
+## Local devnet
+
+The chain repository has a helper that starts a throwaway local chain:
 
 ```bash
 ./scripts/start-node.sh
@@ -1212,13 +1374,13 @@ For a throwaway local devnet, the repo includes a helper:
 
 ## Keeping your node updated
 
-New `qbtcd` releases are published on the [releases page](https://github.com/qbtc-net/qbtc/releases). There are two kinds of update, and they are handled differently.
+New versions are announced in the [chain repository](https://github.com/qbtc-net/qbtc). There are two kinds of update, and they are handled differently.
 
 **Note:** Stay current. When the team schedules an on-chain upgrade, a node still running the old binary can halt or fall out of consensus at the upgrade height. Running behind also means missing blocks and risking downtime jailing if you validate.
 
 ### Minor / patch releases (no consensus break)
 
-For a routine version bump, you **replace the binaries directly** — no governance proposal. The `qbtcd` binary lives in two places, and both must be updated so it does not matter whether `systemd` launches the daemon directly or through Cosmovisor:
+For a routine version bump, you **replace the binaries directly** — no governance proposal. If you run `qbtcd` under Cosmovisor, the binary lives in two places, and both must be updated:
 
 1. `/usr/local/bin/qbtcd`
 2. `~/.qbtc/cosmovisor/current/bin/qbtcd`
@@ -1227,7 +1389,8 @@ For a routine version bump, you **replace the binaries directly** — no governa
 # stop the service
 sudo systemctl stop qbtcd
 
-# download the release binary (or build it), then replace both copies
+# build or download the new binary, then replace both copies
+# (skip the second one if you do not use Cosmovisor)
 sudo install -m 755 qbtcd  /usr/local/bin/qbtcd
 sudo install -m 755 qbtcd  ~/.qbtc/cosmovisor/current/bin/qbtcd
 
@@ -1238,7 +1401,7 @@ qbtcd version    # confirm the new version
 
 ### Major / consensus-breaking upgrades (governance)
 
-Consensus-breaking upgrades ship through an on-chain **software-upgrade proposal** and are applied by **Cosmovisor** at the scheduled block height. Because the installer sets `DAEMON_ALLOW_DOWNLOAD_BINARIES=false`, Cosmovisor will not fetch the binary for you — stage it ahead of the upgrade height:
+Consensus-breaking upgrades ship through an on-chain **software-upgrade proposal** and are applied at the scheduled block height. **Cosmovisor** can switch the binary for you. Run it with `DAEMON_NAME=qbtcd`, `DAEMON_HOME=$HOME/.qbtc` and `DAEMON_ALLOW_DOWNLOAD_BINARIES=false`, and stage the new binary ahead of the upgrade height:
 
 ```bash
 # <upgrade-name> is the name in the passed proposal
@@ -1250,19 +1413,23 @@ At the upgrade height Cosmovisor stops the old binary, switches the `current` sy
 
 ## Chain ID for transactions
 
-The live test network reports its chain ID as **`qbtc`** (confirmed from `…/cosmos/base/tendermint/v1beta1/blocks/latest`). The installer's client config currently sets a different value, so if you sign and broadcast transactions, pass the chain ID explicitly to avoid a signature-mismatch error:
+The mainnet chain ID is **`qbtc-1`**. The test network uses `qbtc`. A transaction signed for one is not valid on the other. Pass the chain ID explicitly if your client config does not set it:
 
 ```bash
-qbtcd tx ... --chain-id qbtc
+qbtcd tx ... --chain-id qbtc-1
 ```
-
-Always confirm the current chain ID from a live block before broadcasting — it changes at mainnet relaunch.
 
 ## Querying without your own node
 
-To read chain state without running a full node, use the public Cosmos REST gateway documented in the [API Reference](/build/api-reference#qbtc-chain-access). It proxies the standard `/cosmos/...` module queries and the `x/qbtc` params route. CometBFT RPC is not exposed.
+To read chain state without running a full node, use the public REST and RPC endpoints in the [API Reference](/build/api-reference#qbtc-chain-access). `qbtcd` can use the RPC endpoint too:
+
+```bash
+qbtcd query staking validators --node https://rpc.qbtc.net:443
+```
 
 ## Becoming a validator
+
+**Note:** **New validators cannot join yet.** A validator needs QBTC to self-bond. Claims are not open, and the whole supply (200 QBTC) belongs to the four genesis validators. Public peers are not published either. The steps below describe the flow for when both are available.
 
 Validator creation is the **standard Cosmos SDK `x/staking` flow** (`qbtcd tx staking create-validator`), with three QBTC-specific differences:
 
@@ -1270,11 +1437,11 @@ Validator creation is the **standard Cosmos SDK `x/staking` flow** (`qbtcd tx st
 2. **Account keys are ML-DSA-65 only.** The chain rejects all other key types, including secp256k1, ed25519 and multisig. `qbtcd keys add` creates an ML-DSA-65 key by default (`--key-type ml_dsa_65`).
 3. **A validator must also run the Bitcoin reader.** Validators attest Bitcoin blocks in their consensus votes (vote extensions). A Bitcoin block enters QBTC state only when validators with more than 2/3 of voting power attest it. Enable the reader before you bond (see [Configure the Bitcoin reader](#configure-the-bitcoin-reader-validators)).
 
-**Note:** **You do not send tokens to anyone to create a validator.** `create-validator` bonds QBTC **from your own validator account** — it moves your own balance from liquid to bonded (self-delegation). There is no deposit address to pay into. To fund your account on the current test network (which has no public faucet), generate your validator account first and ask the team for test-network QBTC to **your** `qbtc1…` address (via [Discord](https://discord.gg/anMfAjtCPZ)).
+**Note:** **You do not send tokens to anyone to create a validator.** `create-validator` bonds QBTC **from your own validator account**: it moves your own balance from liquid to bonded (self-delegation). There is no deposit address to pay into.
 
-### Network parameters (current test network)
+### Network parameters
 
-Verified live; all change at mainnet relaunch.
+Mainnet values, read on January 1, 2027. Governance can change them.
 
 | Parameter | Value |
 |---|---|
@@ -1282,8 +1449,8 @@ Verified live; all change at mainnet relaunch.
 | Unbonding period | 21 days (`1814400s`) |
 | Max validators | 100 |
 | Minimum self-delegation | operator-set, can be as low as `1` base unit |
-| Inflation | none (no mint module) — rewards come from fees and Reserve emission |
-| Downtime slashing | 1% + jail if you sign < 50% of the last 100 blocks; 10-minute jail |
+| Inflation | none (no mint module) — rewards come from fees and Reserve emission (emission is switched off today) |
+| Downtime slashing | 1% + jail if you sign < 50% of the last 10,000 blocks; 10-minute jail |
 | Double-sign slashing | 5% + permanent tombstone |
 
 **Note:** **Never run the same consensus key on two nodes.** Double-signing is slashed 5% and tombstones the validator permanently. For multiple validators, each needs its **own** node home, its **own** consensus key, its **own** Bitcoin reader configuration, and its **own** funded account.
@@ -1301,7 +1468,7 @@ Verified live; all change at mainnet relaunch.
 
    **Note:** The HD derivation path for QBTC accounts is `m/44'/118'/0'/0/0`. QBTC derives a 32-byte seed on that path from your BIP-39 mnemonic and uses it to generate the ML-DSA-65 key. The same mnemonic therefore gives a different address on QBTC than on a secp256k1 Cosmos chain. `qbtcd keys add` handles this automatically.
 
-3. **Fund the account.** On the test network, send your `qbtc1…` address to the team and they fund it. Confirm the balance:
+3. **Fund the account** with your own QBTC, for example by claiming to this address once claims are open. Confirm the balance:
 
    ```bash
    qbtcd query bank balances "$(qbtcd keys show my-validator -a)"
@@ -1335,7 +1502,7 @@ Verified live; all change at mainnet relaunch.
    ```bash
    qbtcd tx staking create-validator validator.json \
      --from my-validator \
-     --chain-id qbtc \
+     --chain-id qbtc-1 \
      --gas auto --gas-adjustment 1.3
    ```
 
@@ -1345,17 +1512,17 @@ Verified live; all change at mainnet relaunch.
    qbtcd query staking validator "$(qbtcd keys show my-validator --bech val -a)"
    ```
 
-   or via the public gateway: `…/qbtc-rpc/cosmos/staking/v1beta1/validators`.
+   or through the public REST endpoint: `https://rest.qbtc.net/cosmos/staking/v1beta1/validators`.
 
 ### Placement and latency
 
 QBTC blocks are **large**, and this makes network latency a real operational consideration. ML-DSA-65 consensus signatures are about 3.3 KB each (versus 64 bytes for Ed25519), and when a Bitcoin block is ingested it is shipped into a QBTC block that can be very large. A validator that is network-distant from the rest of the active set may not receive and precommit these large blocks within the consensus timeouts — so it **misses precommits and is jailed for downtime**, even while it keeps up fine on small blocks.
 
-This has been observed in practice: a validator with roughly **225 ms RTT** to the majority of voting power consistently missed precommits on large blocks and was jailed, while its small-block participation was unaffected. ML-DSA block sizes magnify latency problems that would be invisible on a standard Cosmos chain.
+This was observed on an earlier test network: a validator with roughly **225 ms RTT** to the majority of voting power consistently missed precommits on large blocks and was jailed, while its small-block participation was unaffected. ML-DSA block sizes magnify latency problems that would be invisible on a standard Cosmos chain.
 
 When choosing where to run your validator, the factors to weigh are:
 
-* **RTT to the current active set.** Query `qbtcd query staking validators` (or the [chain gateway](/build/api-reference#qbtc-chain-access)) to see which validators are active, find where they are hosted, and measure round-trip latency from your intended machine before committing to a region. A few hundred milliseconds is enough to miss large blocks during Bitcoin ingestion events.
+* **RTT to the current active set.** Query `qbtcd query staking validators` (or the [public REST endpoint](/build/api-reference#qbtc-chain-access)) to see which validators are active, find where they are hosted, and measure round-trip latency from your intended machine before committing to a region. A few hundred milliseconds is enough to miss large blocks during Bitcoin ingestion events.
 * **Active set distribution changes over time.** As more validators join, the geographic concentration of voting power may shift. A region that gives low latency today might become higher-latency relative to a future set.
 * **Network decentralisation.** A geographically distributed active set is more resilient — geographic diversity has value for the network as a whole, even if it means some individual validators accept higher latency variance.
 
@@ -1371,9 +1538,10 @@ Repeat the whole flow per validator, on separate machines (or separate `--home` 
 
 ## See also
 
+* [Mainnet (qbtc-1)](/build/mainnet), endpoints, files and parameters.
 * [Architecture](/build/architecture), how `qbtcd`, its Bitcoin reader, and the Bitcoin node fit together.
 * [Consensus & Validators](/build/consensus), validator economics and emission.
-* [Chain repository](https://github.com/qbtc-net/qbtc), source of truth for versions and endpoints.
+* [Chain repository](https://github.com/qbtc-net/qbtc), source of truth for the code.
 
 ---
 
@@ -1381,16 +1549,88 @@ Repeat the whole flow per validator, on separate machines (or separate `--home` 
 
 Source: https://docs.qbtc.net/build/api-reference
 
-QBTC exposes two HTTP surfaces a developer will use:
+QBTC exposes these HTTP surfaces:
 
-* **The Bitcoin risk indexer** (`https://api.qbtc.net`) — indexes the **real Bitcoin UTXO set** (the claimable universe). Its data is valid for mainnet planning today.
-* **The QBTC chain** — standard Cosmos SDK REST/gRPC. The hosted gateway below points at the **current public test network** and will change at mainnet.
+* **The QBTC chain**: standard Cosmos SDK REST at `https://rest.qbtc.net` and CometBFT RPC at `https://rpc.qbtc.net`, both for mainnet (`qbtc-1`).
+* **The proof service**: `https://proof-service.qbtc.net`, which builds claim proofs. The claim app, `https://claim.qbtc.net`, uses it.
+* **The Bitcoin risk indexer**: statistics about the real Bitcoin UTXO set.
 
-**Note:** **Test network vs. mainnet.** The Bitcoin indexer reflects real Bitcoin and is stable. The **chain** endpoints serve a public test network (chain ID `qbtc`) that has run since March 2026 and may be reset. Mainnet is a fresh genesis, planned for right after the security audit closes. The host, chain ID, and on-chain state can all change at mainnet. Treat chain endpoints as illustrative, not durable.
+**Note:** Mainnet is live, and claims are not open yet: a governance vote switches them on. The chain ID, genesis files, proving files and parameter values are on the [Mainnet](/build/mainnet) page.
 
-## Bitcoin risk indexer — `https://api.qbtc.net`
+## QBTC chain access
 
-A FastAPI service that indexes Bitcoin's UTXO set and classifies it by script type and address reuse. The SPA at [indexer.qbtc.net](https://indexer.qbtc.net) is a viewer over this API. The full machine-readable spec is at [`/openapi.json`](https://api.qbtc.net/openapi.json).
+The public endpoints serve mainnet and need no API key:
+
+| Endpoint | Serves |
+|---|---|
+| `https://rest.qbtc.net` | Cosmos SDK REST: every `/cosmos/...` module query and the `/qbtc/v1/...` queries below |
+| `https://rpc.qbtc.net` | CometBFT RPC: `/status`, `/block`, `/genesis`, `/consensus_params` and other standard methods |
+
+For production integrations, **run your own node** once public peers are available, and query its local REST (`:1317`) and gRPC (`:9090`). See [Running a Node](/build/running-a-node). gRPC has no public endpoint.
+
+### Example: chain tip and supply
+
+```bash
+# Latest block (height, time, chain_id)
+curl -s "https://rest.qbtc.net/cosmos/base/tendermint/v1beta1/blocks/latest" \
+  | jq '.block.header | {height, time, chain_id}'
+# → {"height":"…","time":"…","chain_id":"qbtc-1"}
+
+# The same from CometBFT RPC
+curl -s "https://rpc.qbtc.net/status" | jq '.result.sync_info.latest_block_height'
+
+# Total supply (base units; 1 QBTC = 100,000,000)
+curl -s "https://rest.qbtc.net/cosmos/bank/v1beta1/supply" | jq -c '.supply'
+# → [{"denom":"qbtc","amount":"20000000000"}]
+```
+
+### x/qbtc queries
+
+| Path | Returns |
+|---|---|
+| `/qbtc/v1/params` | All `x/qbtc` parameters |
+| `/qbtc/v1/params/{key}` | One parameter |
+| `/qbtc/v1/last_processed_block` | Height of the last Bitcoin block the chain processed |
+| `/qbtc/v1/utxo/{txid}/{vout}` | The claim entry of a Bitcoin output: `amount`, `entitled_amount`, script and block height |
+| `/qbtc/v1/referral/{address}` | Referral statistics of an address |
+| `/qbtc/v1/referral_pool` | Referral pool balance and reward rates |
+
+An output with `entitled_amount` above `0` has not been claimed or reclaimed. To look one up:
+
+```bash
+curl -s "https://rest.qbtc.net/qbtc/v1/utxo/0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098/0" \
+  | jq '.utxo | {amount, entitled_amount, type: .script_pub_key.type}'
+```
+
+### Chain parameters
+
+```bash
+curl -s "https://rest.qbtc.net/qbtc/v1/params" | jq '.params'
+```
+
+The code defaults live in [`constants/constants.go`](https://github.com/qbtc-net/qbtc/blob/main/constants/constants.go). Genesis and governance override some of them on mainnet: see [Mainnet parameters](/build/mainnet#parameters) for the values and what they mean.
+
+### Test network
+
+The public test network (chain ID `qbtc`) uses the same paths under `https://rest.qbtc.net/testnet` and `https://rpc.qbtc.net/testnet`. It can be reset at any time.
+
+## Proof service
+
+`https://proof-service.qbtc.net` builds claim proofs for `qbtc-1` from a BIP-137 signature.
+
+| Path | Use |
+|---|---|
+| `POST /prove` | Build a claim proof, and submit the claim if asked to. The [proof-service README](https://github.com/qbtc-net/qbtc/blob/main/proof-service/README.md) has the request format. |
+| `GET /health` | Service status |
+| `GET /zk/circuit.cs`, `GET /zk/proving.key` | The files to prove on your own machine. See [Proving files](/build/mainnet#proving-files) for their checksums. |
+
+The service receives your signature and can recover your Bitcoin public key from it. To keep both on your machine, [prove it yourself](/build/claim-mechanism#prove-it-yourself).
+
+## Bitcoin risk indexer
+
+A FastAPI service that indexes Bitcoin's UTXO set and classifies it by script type and address reuse. The dashboard at [indexer.qbtc.net](https://indexer.qbtc.net) is a viewer over this API. The source code is in [btc-risk-dashboard](https://github.com/qbtc-net/btc-risk-dashboard).
+
+**Note:** **The API has no public qbtc.net address right now.** The earlier address, `api.qbtc.net`, is retired, and `indexer.qbtc.net` serves only the dashboard. The examples below use `$INDEXER`, the address of an instance you run yourself.
 
 | Endpoint | Params | Returns |
 |---|---|---|
@@ -1407,7 +1647,7 @@ A FastAPI service that indexes Bitcoin's UTXO set and classifies it by script ty
 ### Example: the vulnerable-set breakdown
 
 ```bash
-curl -s "https://api.qbtc.net/address/stats" \
+curl -s "$INDEXER/address/stats" \
   | jq '.results[] | select(.script_pub_type=="P2PK")'
 ```
 
@@ -1426,7 +1666,7 @@ curl -s "https://api.qbtc.net/address/stats" \
 ### Example: a UTXO record
 
 ```bash
-curl -s "https://api.qbtc.net/latest/utxos?limit=1" | jq '.results[0]'
+curl -s "$INDEXER/latest/utxos?limit=1" | jq '.results[0]'
 ```
 
 ```json
@@ -1449,62 +1689,9 @@ curl -s "https://api.qbtc.net/latest/utxos?limit=1" | jq '.results[0]'
 * **`count` is an address/script count, not a UTXO count.** A reused script maps to multiple UTXOs, so the P2PK *UTXO* count is ≥ the reported `count`.
 * **There is no dormant / age-filter endpoint.** The ">17-year exposed-key" selection that feeds a governance reclamation proposal is an off-chain query over `script_pub_type` + `created_block` age, not an API call.
 
-## QBTC chain access
-
-For production integrations, **run your own node** and query its local Cosmos SDK REST (`:1317`) and gRPC (`:9090`) — see [Running a Node](/build/running-a-node). Your node's chain ID is whatever the genesis declares (currently `qbtc`).
-
-For quick reads against the current public test network without standing up a node, a hosted Cosmos REST gateway is available:
-
-```
-https://api.vultisig.com/qbtc-rpc
-```
-
-### Routing: which paths the gateway proxies
-
-The gateway forwards **standard Cosmos SDK module queries under `/cosmos/...`** and the `x/qbtc` params route:
-
-| Request | Result |
-|---|---|
-| `…/qbtc-rpc/cosmos/base/tendermint/v1beta1/blocks/latest` | ✅ works |
-| `…/qbtc-rpc/cosmos/bank/v1beta1/supply` | ✅ works |
-| `…/qbtc-rpc/status`, `/block`, `/abci_info` (CometBFT RPC) | ❌ `Not Implemented` |
-| `…/qbtc-rpc/qbtc/v1/params` (custom `x/qbtc` params) | ✅ works |
-| `…/qbtc-node/cosmos/...` | ❌ `404` |
-
-CometBFT RPC methods are **not** exposed through this gateway. To read them, query your own node directly.
-
-### Example: chain tip and supply
-
-```bash
-# Latest block (height, time, chain_id)
-curl -s "https://api.vultisig.com/qbtc-rpc/cosmos/base/tendermint/v1beta1/blocks/latest" \
-  | jq '.block.header | {height, time, chain_id}'
-# → {"height":"…","time":"…","chain_id":"qbtc"}
-
-# Total supply (base units; 1 QBTC = 100,000,000)
-curl -s "https://api.vultisig.com/qbtc-rpc/cosmos/bank/v1beta1/supply" | jq '.supply'
-# → [{"denom":"qbtc","amount":"…"}]
-```
-
-### Chain parameters
-
-Read the live `x/qbtc` parameters from the gateway:
-
-```bash
-curl -s "https://api.vultisig.com/qbtc-rpc/qbtc/v1/params" | jq '.params'
-```
-
-The defaults live in [`constants/constants.go`](https://github.com/qbtc-net/qbtc/blob/main/constants/constants.go). Values on the current test network:
-
-| Constant | Value | Meaning |
-|---|---|---|
-| `EmissionCurve` | `5` | Divisor in the per-block Reserve release. See [Tokenomics](/research/tokenomics). |
-| `BlocksPerYear` | `5,256,000` | `10 × 60 × 24 × 365` (10 blocks/min). |
-| `MinUtxoConfirmationBlocks` | `144` | Bitcoin confirmations (~1 day) before a UTXO is claimable. |
-| `ClaimWithProofDisabled` | `0` | Claim kill-switch (0 = claims enabled). |
-
 ## See also
 
+* [Mainnet (qbtc-1)](/build/mainnet), endpoints, files and parameters.
 * [Architecture](/build/architecture), how the chain and indexer fit together.
 * [Claim Mechanism](/build/claim-mechanism), the claim message and proof flow.
 * [Running a Node](/build/running-a-node), to expose your own REST/gRPC.
@@ -1547,10 +1734,10 @@ Citations refer to the QBTC source code at `github.com/qbtc-net/qbtc`.
 
 ## 1. Consensus
 
-QBTC consensus is **CometBFT, forked** to replace Ed25519 with ML-DSA (CRYSTALS-Dilithium, FIPS 204) throughout the consensus signing path.
+QBTC consensus is **CometBFT** with ML-DSA (CRYSTALS-Dilithium, FIPS 204) in place of Ed25519 throughout the consensus signing path.
 
-* Source: `github.com/qbtc-net/cometbft`.
-* Replaces `crypto/ed25519` with `crypto/mldsa` for validator consensus keys, vote signing, and block-commit signatures.
+* Source: upstream `github.com/cometbft/cometbft` v0.40.0, package `crypto/mldsa65`.
+* ML-DSA-65 is used for validator consensus keys, vote signing, and block-commit signatures. `consensus_params.validator.pub_key_types` is `["ml_dsa_65"]`, and the chain refuses a transaction that changes it.
 * ML-DSA-65 parameter set (NIST security category 3).
 * Signature size: 3309 bytes (~3.3 KB). Public key size: 1952 bytes (~1.9 KB). Per FIPS 204.
 
@@ -1561,7 +1748,7 @@ The consensus path has no ECDSA or Ed25519 dependency. Validators sign with ML-D
 * Standard Cosmos `x/staking` for bonding and validator selection.
 * Validator consensus key: ML-DSA-65.
 * Account keys, including the validator operator key: ML-DSA-65 only. The chain rejects every other signer type, including secp256k1, ed25519 and multisig. QBTC sent to an address without an ML-DSA-65 key can never be spent.
-* Maximum validator set size and unbonding period: genesis parameters. The test network uses 100 validators and 21 days. Mainnet sets its own values at genesis.
+* Maximum validator set size and unbonding period: 100 validators and 21 days on mainnet. Governance can change both.
 
 ## 2. The custom module: `x/qbtc`
 
@@ -1579,7 +1766,7 @@ Single custom module covering everything QBTC-specific:
 
 The chain state contains a mirror of the Bitcoin UTXO set:
 
-* **Initial state**: the chain loads a bootstrap seed of the Bitcoin UTXO set (`genesis-954355.bin`), built by the `utxo-indexer` binary. The seed is not a snapshot for eligibility. Eligibility is live with no snapshot date: whoever controls an eligible unspent output at claim time can claim it.
+* **Initial state**: mainnet loaded a bootstrap seed of the Bitcoin UTXO set at Bitcoin block 980,433 (`genesis-980433.bin`), built by the `utxo-indexer` binary. The seed is not a snapshot for eligibility. Eligibility is live with no snapshot date: whoever controls an eligible unspent output at claim time can claim it.
 * **Continuous updates**: each new Bitcoin block is ingested after validator attestation in vote extensions, and the mirror is updated (new outputs added, spent outputs reconciled).
 * **Per-UTXO claim entry**: each UTXO has an `EntitledAmount` field representing its outstanding QBTC claim. Set at ingestion, decremented to 0 upon successful claim.
 
@@ -1590,7 +1777,7 @@ Each validator's `qbtcd` runs a Bitcoin reader (`x/qbtc/btcreader`). It fetches 
 * **Attest.** In `ExtendVote`, each validator lists its cached blocks (up to 16 heights) in a CometBFT vote extension, signed with its ML-DSA-65 consensus key.
 * **Include.** In `PrepareProposal`, the proposer tallies the previous height's extended commit. It includes a block when validators with more than **2/3 of voting power** voted for the same block, up to 8 blocks per QBTC block. It injects them as one `MsgBtcBlock`.
 * **Check.** `ProcessProposal` and `FinalizeBlock` check the vote evidence again. They recompute every txid and the merkle root, check that the header links to the stored tip, and check the proof of work at Bitcoin's difficulty retarget rule.
-* **Anchor.** The chain starts from a Bitcoin block set at genesis (`btc_initial_height`, `btc_anchor_header`). It does not start from Bitcoin's genesis block.
+* **Anchor.** The chain starts from a Bitcoin block set at genesis (`btc_initial_height`, `btc_anchor_header`). It does not start from Bitcoin's genesis block. On mainnet the first processed block is 980,434.
 * **Finality.** A processed block is final. The chain does not handle Bitcoin reorgs deeper than `confirmation_depth`.
 
 Source: `docs/BTC_BLOCK_INGESTION.md` in the chain repository.
@@ -1599,28 +1786,26 @@ The block is then injected as a special transaction in the next QBTC block via `
 
 ### 2.3 Claim mechanism
 
-A holder claims QBTC by submitting a `MsgClaimWithProof` transaction. Per `proto/qbtc/qbtc/v1/msg_claim_with_proof.proto:18–64`:
+A holder claims QBTC by submitting a `MsgClaimWithProof` transaction. Per `proto/qbtc/qbtc/v1/msg_claim_with_proof.proto`:
 
-* The message contains a ZK PLONK proof attesting ownership of a Bitcoin address, plus a list of up to **50 UTXOs** belonging to that address, plus a destination QBTC address.
-* The on-chain verifier checks the proof against the public inputs (Hash160 of the BTC address, destination QBTC address).
+* The message contains a ZK PLONK proof attesting ownership of a Bitcoin address, that address, a list of up to **50 UTXOs** at it, a destination QBTC address, and an optional referrer.
+* The on-chain verifier rebuilds the digest of the BIP-137 claim message `qbtc-claim-v1|<chain-id>|<bitcoin address>|<destination>[|<referrer>]` and checks the proof against the public inputs.
 * For each referenced UTXO, the handler checks:
   1. The UTXO exists in QBTC's state.
   2. Its `EntitledAmount > 0` (not previously claimed).
   3. Its address matches the one proven.
-  4. It has at least `MinUtxoConfirmationBlocks` Bitcoin confirmations (144, about one day).
-* If all checks pass, the cumulative `EntitledAmount` is transferred to the destination QBTC address, and each UTXO's entry is set to 0.
+  4. It has at least `MinUtxoConfirmationBlocks` Bitcoin confirmations (4,320 on mainnet, about 30 days; the code default is 144).
+* A UTXO that fails a check is skipped. The claim fails if none is left. The cumulative `EntitledAmount` of the others is minted to the destination QBTC address, and each of their entries is set to 0.
+* Claims are accepted only while `ClaimWithProofDisabled` is `0`. It is `1` on mainnet until a governance vote changes it.
 
 The zero-knowledge self-claim supports P2PKH (`1…`) and P2WPKH (`bc1q…`) addresses today.
 
-Per `x/qbtc/keeper/handle_msg_claim_with_proof.go`:
+The handler is `x/qbtc/keeper/handle_msg_claim_with_proof.go`. The proof is verified in the ante handler, `x/qbtc/keeper/claim_verification.go`.
 
-* Lines 59–169: claim verification and disbursement.
-* Lines 172–183: atomic batch handling via cache context (all-or-nothing).
+Public inputs to the ZK circuit:
 
-Public inputs to the ZK circuit reveal:
-
-* Hash160 of the BTC address being claimed.
-* Destination QBTC address.
+* The digest of the claim message.
+* The SHA-256 of the compressed BTC public key. The chain checks that its RIPEMD-160 matches the BTC address.
 
 Hidden inputs to the ZK circuit:
 
@@ -1631,7 +1816,7 @@ In the current clients, the wallet signs a digest with the Bitcoin key and sends
 
 ### 2.4 Double-claim prevention and taint propagation
 
-A claimed UTXO's `EntitledAmount` is set to 0. Subsequent attempts to claim the same UTXO fail at the validation step (line 66, 123 of `handle_msg_claim_with_proof.go`).
+A claimed UTXO's `EntitledAmount` is set to 0. Subsequent attempts to claim the same UTXO are skipped by the handler.
 
 When the chain ingests a new Bitcoin block, the claimed status propagates to descendant UTXOs. If a transaction spends from any claimed UTXO, the outputs of that transaction inherit the claimed status in proportion to the value contributed by claimed inputs. A child of a fully-claimed parent has `EntitledAmount = 0` and cannot be claimed.
 
@@ -1641,11 +1826,11 @@ Propagation makes governance reclamation (§2.5) permanent: once a UTXO is recla
 
 There is one mint at genesis and two minting paths after it.
 
-**Genesis mint.** Genesis mints 50 QBTC, committed to securing the chain during the genesis period. In exchange, the 50 BTC coinbase output of Bitcoin's genesis block (block 0) can never be claimed, because Bitcoin never added it to its UTXO set. So the total stays within 21 million.
+**Genesis mint.** Genesis minted 200 QBTC, 50 to each of the four genesis validators, to secure the chain during the genesis period.
 
 **Path 1: User claim.** A successful `MsgClaimWithProof` mints QBTC into the claimer's account, equal to the sum of the referenced UTXOs' BTC values.
 
-**Path 2: Governance reclamation.** Through standard `x/gov` proposals, validators vote on which dormant exposed-key UTXOs to reclaim. The design target is outputs that have not moved for more than 17 years and whose public key is visible on chain. The 17-year rule is a governance commitment: each proposal writes the cutoff as a Bitcoin block height, lists the outputs it reclaims, and needs a passing vote. Later votes can move the cutoff forward. The voting period is a governance parameter. When a proposal passes:
+**Path 2: Governance reclamation.** Through standard `x/gov` proposals, validators vote on which UTXOs to reclaim. The stated policy is outputs that have not moved for more than 17 years and whose public key is visible on chain. The 17-year rule is a governance commitment, not a check in the code, which lets a vote reclaim any unclaimed output: each proposal writes the cutoff as a Bitcoin block height, lists the outputs it reclaims, and needs a passing vote. Later votes can move the cutoff forward. The voting period is a governance parameter. When a proposal passes:
 
 1. Each referenced UTXO is marked as claimed in the mirror (`EntitledAmount → 0`), identically to a user claim.
 2. QBTC equal to the reclaimed BTC value is minted on the chain and split 90 / 5 / 5:
@@ -1660,7 +1845,7 @@ The Reserve Module is the only direct source of per-block validator emission. Th
 
 #### Validator emission, from the Reserve Module
 
-Per `x/qbtc/keeper/network_manager.go:24–45`:
+Per `x/qbtc/keeper/network_manager.go`:
 
 * `ProcessNetworkReward()` is called per block.
 * It computes:
@@ -1669,7 +1854,7 @@ Per `x/qbtc/keeper/network_manager.go:24–45`:
   ```
 * The released amount is transferred from `ReserveModuleName` to the standard Cosmos fee collector, which then distributes to validators and delegators via `x/distribution`.
 
-`EmissionCurve` and `BlocksPerYear` are on-chain parameters. A governance vote can change them. Mainnet sets their values at genesis.
+`EmissionCurve` and `BlocksPerYear` are on-chain parameters. A governance vote can change them. On mainnet `BlocksPerYear` is `4,950,000`, and governance proposal 1 set `EmissionCurve` to `0`, which stops emission until a later proposal sets a positive value.
 
 The Reserve Module's balance evolves as a function of governance activity: it grows when reclamation proposals pass and decreases as validators are paid.
 
@@ -1678,11 +1863,11 @@ The Reserve Module's balance evolves as a function of governance activity: it gr
 At any time:
 
 ```
-total_QBTC_minted = genesis mint (50) + sum(user claims) + sum(governance reclamations)
+total_QBTC_minted = genesis mint (200) + sum(user claims) + sum(governance reclamations)
                   ≤ 21,000,000 QBTC
 ```
 
-The cap holds because no Bitcoin UTXO can be claimed twice (the `claimed_flag` propagates per §2.4), each claim mints exactly the BTC amount of that UTXO, the 50 BTC coinbase output of Bitcoin's genesis block (block 0) cannot be claimed, and Bitcoin's total supply is capped at 21M.
+The cap holds because no Bitcoin UTXO can be claimed twice (the `claimed_flag` propagates per §2.4), each claim mints exactly the BTC amount of that UTXO, and Bitcoin's total supply is capped at 21M.
 
 No inflationary minting exists anywhere in the chain code.
 
@@ -1700,7 +1885,7 @@ Dormant-UTXO reclamation proposals (§2.5 Path 2) are enacted through `x/gov` ra
 * **Claim mirror**: tracks the live Bitcoin UTXO set. It starts from a bootstrap seed.
 * **Reserve Module**: a module account that holds QBTC reclaimed by governance, drawn down per block to validators via the emission formula above.
 * **Development fund** (5%) and **marketing fund** (5%) from each governance reclamation.
-* One mint at genesis: 50 QBTC, committed to securing the chain during the genesis period. No sale, no investor allocation, no team allocation at genesis, no vesting.
+* One mint at genesis: 200 QBTC, 50 to each of the four genesis validators, to secure the chain during the genesis period. No sale, no investor allocation, no team allocation at genesis, no vesting.
 
 See [Tokenomics](/research/tokenomics) for the full breakdown.
 
@@ -1719,17 +1904,9 @@ See [Tokenomics](/research/tokenomics) for the full breakdown.
 | `feegrant` | Fee delegation |
 | `authz` | Authorization grants |
 | `consensus` | Consensus parameters |
-| `params` | Module parameters |
 | `epochs` | Time-based triggers |
-| `group` | Multi-account governance |
-| `crisis` | Invariant checks |
-| IBC v10 | Inter-Blockchain Communication |
-| ICS-27 | Interchain accounts |
-| IBC transfer | Cross-chain token transfers |
-| `wasmd` (CosmWasm) | Smart contracts |
-| `tokenfactory` | Token issuance |
 
-Standard SDK semantics apply for all of these.
+Standard SDK semantics apply for all of these. IBC, CosmWasm and `tokenfactory` are not enabled. They are planned for a later governance software upgrade.
 
 ## 5. Binaries
 
@@ -1743,7 +1920,7 @@ Standard SDK semantics apply for all of these.
 ## References
 
 * `github.com/qbtc-net/qbtc` (chain implementation)
-* `github.com/qbtc-net/cometbft` (forked CometBFT)
+* `github.com/cometbft/cometbft` v0.40.0 (consensus engine)
 * Standard Cosmos SDK documentation at `docs.cosmos.network`.
 * NIST FIPS 204 (ML-DSA specification).
 
@@ -1756,7 +1933,7 @@ Source: https://docs.qbtc.net/research/tokenomics
 QBTC's economic design rests on three invariants. There is no sale, no investor allocation, no team allocation at genesis, no vesting and no inflation.
 
 1. **Cap matches Bitcoin.** Total supply is hard-capped at 21,000,000 QBTC.
-2. **One mint at genesis, then claims only.** Genesis mints 50 QBTC, committed to securing the chain during the genesis period. In exchange, the 50 BTC coinbase output of Bitcoin's genesis block (block 0) can never be claimed, because Bitcoin never added it to its UTXO set. So the total stays within 21 million. After genesis, tokens come into existence only when a Bitcoin UTXO is claimed, by either a user or by governance.
+2. **One mint at genesis, then claims only.** Genesis minted 200 QBTC, 50 to each of the four genesis validators, to secure the chain during the genesis period. After genesis, tokens come into existence only when a Bitcoin UTXO is claimed, by either a user or by governance.
 3. **The claim mirror is a ledger of entitlements**, not a pool of tokens. Tokens are minted only when an entitlement is exercised.
 
 ## How QBTC moves
@@ -1795,7 +1972,7 @@ The mirror updates with every new Bitcoin block:
 
 Propagation makes governance reclamation permanent: once reclaimed, value cannot re-enter the claimable pool by being spent through Bitcoin.
 
-Eligibility is live with no snapshot date. Whoever controls an eligible unspent output at claim time can claim it. A new output needs 144 Bitcoin confirmations (about one day) before it can claim.
+Eligibility is live with no snapshot date. Whoever controls an eligible unspent output at claim time can claim it. A new output needs 4,320 Bitcoin confirmations (about 30 days) before it can claim. Claims are not open yet: a governance vote switches them on.
 
 ## Two minting paths
 
@@ -1817,7 +1994,7 @@ Bitcoin holds a large pool of value in UTXOs that satisfy both:
 * Not moved for more than 17 years.
 * Public key is on-chain (P2PK outputs or reused-address outputs).
 
-The 17-year rule is a governance commitment. Each proposal writes the cutoff as a Bitcoin block height, lists the outputs it reclaims, and needs a passing vote. Later votes can move the cutoff forward as more outputs pass 17 years.
+The 17-year rule is a governance commitment, not a rule of the chain: the chain lets a vote reclaim any unclaimed output. Each proposal writes the cutoff as a Bitcoin block height, lists the outputs it reclaims, and needs a passing vote. Later votes can move the cutoff forward as more outputs pass 17 years.
 
 These UTXOs are structurally indefensible against a quantum-capable attacker: a CRQC operator can derive the private key from the exposed public key faster than the owner (if any) can move the coin.
 
@@ -1860,13 +2037,13 @@ The Reserve Module is a module account on the chain. It holds QBTC that has been
 
 **One outflow:**
 
-* Validator emission, per block. Per `x/qbtc/keeper/network_manager.go:24–45`, called from the module's EndBlock:
+* Validator emission, per block. Per `x/qbtc/keeper/network_manager.go`, called from the module's EndBlock:
 
 ```
 release_per_block = reserve_balance / (EmissionCurve × BlocksPerYear)
 ```
 
-`EmissionCurve` and `BlocksPerYear` are on-chain parameters. A governance vote can change them. Mainnet sets their values at genesis. Payouts fall as the Reserve shrinks, and new reclaims top it up.
+`EmissionCurve` and `BlocksPerYear` are on-chain parameters. A governance vote can change them. On mainnet `BlocksPerYear` is `4,950,000`, and governance proposal 1 set `EmissionCurve` to `0`, which stops emission until a later proposal sets a positive value. Payouts fall as the Reserve shrinks, and new reclaims top it up.
 
 The released amount is transferred from the Reserve Module to the standard Cosmos fee collector, which distributes to validators and delegators via `x/distribution`.
 
@@ -1874,7 +2051,7 @@ The released amount is transferred from the Reserve Module to the standard Cosmo
 
 [Chart: illustrative Reserve balance over time. See the text below.]
 
-The Reserve starts empty at genesis, so there is no emission until the first reclamation vote passes. After that, each block pays out the same fraction of the current balance. With no new reclaims, the balance falls to about 37% of its first value after `EmissionCurve` years, whatever the parameter values are. It approaches zero but never reaches it. A new reclaim tops the balance up. The payout per block is proportional to the balance, so it has the same shape.
+The Reserve starts empty at genesis, so there is no emission until a reclamation vote passes and governance sets `EmissionCurve` above `0`. After that, each block pays out the same fraction of the current balance. With no new reclaims, the balance falls to about 37% of its first value after `EmissionCurve` years, whatever the parameter values are. It approaches zero but never reaches it. A new reclaim tops the balance up. The payout per block is proportional to the balance, so it has the same shape.
 
 **Note:** **This chart shows a shape, not a forecast.** The time axis is in multiples of `EmissionCurve` years and the vertical axis is relative to the starting balance. The chart shows no QBTC amounts. The reclaim in the chart is an example only: each reclaim needs a governance vote, and none is guaranteed. Protocol payouts are not individual staking returns. A staker's rewards also depend on total stake, validator commission, fees and the validator set.
 
@@ -1884,22 +2061,22 @@ Typical proof-of-stake chains fund validator emission via inflationary minting. 
 
 QBTC funds validator emission by reclaiming value that Bitcoin would otherwise lose to quantum attackers, converting a one-time loss event (Q-day theft of dormant exposed-key coins) into a source of validator subsidies while Reserve funds remain.
 
-Each proposal sets its own cutoff block height, so a later first vote reclaims more outputs. The exact list is built at launch. For current figures by category, see [indexer.qbtc.net](https://indexer.qbtc.net). Transaction fees may contribute more validator revenue if network usage increases.
+Each proposal sets its own cutoff block height, so a later first vote reclaims more outputs. For current figures by category, see [indexer.qbtc.net](https://indexer.qbtc.net). Transaction fees may contribute more validator revenue if network usage increases.
 
 ## Cap enforcement
 
 [Chart: Bitcoin's 21M cap, which is also the QBTC ceiling.]
 
-Bitcoin's 21,000,000 cap is also the ceiling for QBTC. Most of the cap is already mined. The middle block shows dormant exposed-key outputs: outputs with a public key on chain that have not moved for more than 17 years. The 17-year rule is a governance policy that each proposal applies. The chain code does not check output age. The block is a subset of all exposed-key BTC, so it is smaller than the total P2PK figure on other pages. The block widths are approximate. For current figures, see [indexer.qbtc.net](https://indexer.qbtc.net). Every other unspent output has a claim entry. At launch, P2PKH and P2WPKH outputs with compressed keys can claim 1:1 by proof. Support for other output types is to be confirmed. Each new Bitcoin block adds new claim entries.
+Bitcoin's 21,000,000 cap is also the ceiling for QBTC. Most of the cap is already mined. The middle block shows dormant exposed-key outputs: outputs with a public key on chain that have not moved for more than 17 years. The 17-year rule is a governance policy that each proposal applies. The chain code does not check output age. The block is a subset of all exposed-key BTC, so it is smaller than the total P2PK figure on other pages. The block widths are approximate. For current figures, see [indexer.qbtc.net](https://indexer.qbtc.net). Every other unspent output has a claim entry. Once claims open, P2PKH and P2WPKH outputs with compressed keys can claim 1:1 by proof. Support for other output types is to be confirmed. Each new Bitcoin block adds new claim entries.
 
 At any time:
 
 ```
-total_QBTC_minted = genesis mint (50) + sum(user claims) + sum(governance reclamations)
+total_QBTC_minted = genesis mint (200) + sum(user claims) + sum(governance reclamations)
                   ≤ 21,000,000 QBTC
 ```
 
-The cap holds because no Bitcoin UTXO can be claimed twice. The `claimed_flag` propagates through Bitcoin spends, so a reclaimed UTXO and its descendants are permanently ineligible. Each claim mints exactly the BTC amount of that UTXO. The coinbase output of Bitcoin's genesis block (block 0), which offsets the genesis mint, cannot be claimed. Bitcoin's total supply is capped at 21M, so QBTC's total minted supply is bounded by the same number.
+The cap holds because no Bitcoin UTXO can be claimed twice. The `claimed_flag` propagates through Bitcoin spends, so a reclaimed UTXO and its descendants are permanently ineligible. Each claim mints exactly the BTC amount of that UTXO. Bitcoin's total supply is capped at 21M, so QBTC's total minted supply is bounded by the same number.
 
 No inflationary minting exists anywhere in the chain code.
 
@@ -1920,7 +2097,7 @@ No custom QBTC mechanism is layered on top of `x/distribution`.
 | Supply cap | 21M BTC | 21M QBTC |
 | Block reward source | Newly minted (halving schedule) | Reserve Module (funded by governance reclamation) |
 | Inflation | Decreasing, asymptotic to 0 | Strictly zero |
-| Genesis mint | None | 50 QBTC, committed to securing the chain during the genesis period (offset by the unclaimable 50 BTC coinbase output of Bitcoin's genesis block) |
+| Genesis mint | None | 200 QBTC, 50 to each of the four genesis validators |
 | Sale or investor allocation | None | None |
 | Recovery mechanism for quantum-lost coins | None | Governance reclamation into Reserve Module |
 | Funding for ongoing development | None on-chain (Bitcoin Core funded by donations/firms) | 5% of governance reclamations (development fund) |
@@ -1965,7 +2142,7 @@ Bitcoin blocks are not trusted from a single oracle. Each validator reads Bitcoi
 | Quantum forgery of validator signatures | ML-DSA. |
 | Quantum forgery of Bitcoin signatures during a claim | The BTC public key is a hidden input to the proof. It never goes on chain. |
 | Double-claim of the same UTXO | `EntitledAmount` set to 0 after claim. Subsequent attempts fail. |
-| Replay of a valid proof against a different destination | Destination address is a public input bound into the proof. A different destination produces a different proof. |
+| Replay of a valid proof against a different destination | The signed claim message names the chain ID, the Bitcoin address and the destination. The chain rebuilds its digest, a public input, so the proof fails for any other destination. |
 | Proving-service operator | The wallet signs a digest with the Bitcoin key and sends the signature to a proving service. The service builds the proof and broadcasts the claim. The service receives the signature, not the private key. |
 | Quantum forgery of account signatures | Every account uses ML-DSA-65. The chain rejects classical and multisig keys. |
 | Stolen or compromised user wallet | Same as Bitcoin: control of the BTC private key equals control of the claim. |
@@ -1974,13 +2151,13 @@ Bitcoin blocks are not trusted from a single oracle. Each validator reads Bitcoi
 ## Known weaknesses
 
 * **PLONK is not post-quantum.** Bounded by Bitcoin's own pre-quantum nature. Migration to a fully post-quantum SNARK is a research direction.
-* **Claims use a proving service today.** The holder relies on the service to build the proof and broadcast the claim.
+* **Wallet claims use a proving service.** The holder relies on the service to build the proof and broadcast the claim. Holders who do not want that can [build the proof themselves](/build/claim-mechanism#prove-it-yourself).
 * **Funds sent to a non-ML-DSA-65 address are lost.** The chain rejects every other signer type, so QBTC sent to an address without an ML-DSA-65 key can never be spent.
 * **Bitcoin block ingestion assumes an honest majority.** Ingestion needs attestations from more than 2/3 of voting power. The chain checks proof of work, so validators cannot invent transactions or outputs. But validators above that threshold acting together could choose a valid block that later leaves the best Bitcoin chain. A processed block is final: the chain does not handle Bitcoin reorgs deeper than the 6-confirmation depth.
 
 ## Security review
 
-A pre-launch security review is in progress. Mainnet follows after it closes.
+Mainnet has been live since December 24, 2026, with claims switched off. A security review of the chain code is in progress.
 
 ## See also
 
@@ -2027,8 +2204,8 @@ Terms used throughout the QBTC documentation.
 * **Bitcoin reader** — The part of `qbtcd` (`x/qbtc/btcreader`) that fetches new Bitcoin blocks from a validator's own Bitcoin Core node, checks them, and caches them so the validator can attest them in its vote extensions.
 * **Claim** — A QBTC entitlement tied 1:1 to a live Bitcoin UTXO in the chain's claim mirror. Exercisable by the holder of the corresponding BTC private key via a ZK proof.
 * **Claim mirror** — The set of all outstanding QBTC entitlements, each tied to a currently-live Bitcoin UTXO. Tracks Bitcoin's UTXO set continuously.
-* **CometBFT** — The BFT consensus engine used by Cosmos chains. QBTC uses a [forked CometBFT](https://github.com/qbtc-net/cometbft) with ML-DSA signatures.
-* **Cosmos SDK** — The framework QBTC is built on. Provides standard modules for staking, governance, IBC, and others.
+* **CometBFT** — The BFT consensus engine used by Cosmos chains. QBTC uses CometBFT v0.40 with ML-DSA-65 signatures.
+* **Cosmos SDK** — The framework QBTC is built on. Provides standard modules for staking, governance, and others.
 * **CRQC** — Cryptographically-Relevant Quantum Computer. A quantum computer capable of breaking 256-bit elliptic-curve cryptography in practical time.
 * **ECDSA** — Elliptic Curve Digital Signature Algorithm. Bitcoin's signature scheme. Quantum-vulnerable.
 * **EmissionCurve** — An on-chain parameter that controls how fast the Reserve Module is drawn down per block to validators. A governance vote can change it.

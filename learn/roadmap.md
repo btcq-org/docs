@@ -1,34 +1,38 @@
 ---
 title: "Roadmap"
-description: "QBTC is pre-mainnet. A test network has run since March 2026; mainnet is a fresh genesis, planned for right after the security audit closes. Component-level status table."
+description: "QBTC mainnet (qbtc-1) has been live since December 24, 2026. Claims open with a later governance vote. Component-level status table."
 ---
 
-QBTC is pre-mainnet. The protocol substrate (post-quantum consensus, ZK-gated claims, the UTXO mirror) runs on a public test network that started in March 2026. The test network may be reset.
+Mainnet (`qbtc-1`) has been producing blocks since December 24, 2026. Claims are not open yet: a governance vote switches them on. No date is set for that vote.
 
-**Mainnet: a fresh genesis, planned for right after the security audit closes.**
+See [Mainnet](/build/mainnet) for the chain ID, endpoints, genesis files and live parameters.
 
 ## Component status
 
 | Component | Status |
 |---|---|
-| Post-quantum consensus and accounts (ML-DSA-65 / FIPS 204) | **Built**, in chain code |
-| ZK PLONK claim verifier (on-chain) | **Built**, in chain code |
-| Bitcoin block ingestion through validator vote extensions | **Built**, in chain code |
-| User claim mechanism (`MsgClaimWithProof`, batch up to 50 UTXOs; P2PKH and P2WPKH outputs) | **Built**, in chain code |
-| Reserve Module + validator emission formula | **Built**, in chain code |
-| Cosmos `x/gov` governance | **Built**, in chain code |
-| Bootstrap seed of the Bitcoin UTXO set (`utxo-indexer`); eligibility is live, with no snapshot date | **Built**, in chain code |
+| Mainnet (`qbtc-1`) | **Live** since December 24, 2026 |
+| Post-quantum consensus and accounts (ML-DSA-65 / FIPS 204) | **Live** |
+| ZK PLONK claim verifier (on-chain) | **Built**, used once claims open |
+| Bitcoin block ingestion through validator vote extensions | **Live** |
+| User claim mechanism (`MsgClaimWithProof`, batch up to 50 UTXOs; P2PKH and P2WPKH outputs) | **Built**, switched off until a governance vote |
+| Reserve Module + validator emission formula | **Built**, emission switched off by governance proposal 1 |
+| Cosmos `x/gov` governance | **Live** |
+| Bootstrap seed of the Bitcoin UTXO set (`utxo-indexer`); eligibility is live, with no snapshot date | **Live** |
 | Governance reclamation of dormant exposed-key BTC | **Built**; each reclaim is enacted by a governance vote |
-| Pre-launch security review | **In progress** |
+| Security review of the chain code | **In progress** |
 
 Terminology:
 
-* **Built** — present in the chain code, ships at mainnet.
+* **Live** — running on mainnet today.
+* **Built** — deployed on mainnet, but not in use yet.
 * **Enacted by a governance vote** — the mechanism is in code, but each use needs an `x/gov` proposal to pass. Each proposal states which outputs it reclaims.
 
 ## Governance reclamation of dormant exposed-key BTC
 
-Governance votes can reclaim the QBTC entitlement of Bitcoin outputs that have not moved for more than 17 years and whose public key is visible on chain. The cutoff is a Bitcoin block height written into each proposal. Later votes can move it forward. Each reclaim splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The Reserve pays validator and staker rewards. A reclaim does not touch the coins on Bitcoin.
+Governance can vote to reclaim the entitlement of any output that has not been claimed. The stated policy today covers only dormant exposed-key BTC: outputs that have not moved for more than 17 years and whose public key is visible on chain. That is a policy, not a rule of the chain, and a later vote can go beyond it.
+
+The cutoff is a Bitcoin block height written into each proposal. Later votes can move it forward. Each reclaim splits 90 / 5 / 5: 90% to the Reserve, 5% to a development fund and 5% to a marketing fund. The Reserve pays validator and staker rewards. A reclaim does not touch the coins on Bitcoin.
 
 See [Tokenomics](/research/tokenomics) for the full design.
 
